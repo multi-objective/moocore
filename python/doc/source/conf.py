@@ -80,12 +80,13 @@ extlinks = {
 # Autosummary
 # -----------------------------------------------------------------------------
 autosummary_generate = True
-# autosummary_generate_overwrite = False
+autosummary_generate_overwrite = True
 # autosummary_ignore_module_all = False
 # If true, the current module name will be prepended to all description
 # unit titles (such as .. function::).
 # add_module_names = True
 # autosummary_imported_members = True  # Also documents imports in __init__.py
+
 # Napoleon settings
 napoleon_google_docstring = False
 napoleon_numpy_docstring = True
@@ -98,7 +99,12 @@ napoleon_use_param = True
 add_function_parentheses = True
 
 autodoc_inherit_docstrings = True
-autodoc_typehints = "none"  # Conflicts with sphinx_autodoc_typehints
+# Enable Sphinx's property type declarations.
+autodoc_typehints = "signature"
+# Let sphinx_autodoc_typehints put function/method types in their
+# descriptions, while keeping their signatures free of annotations.
+typehints_use_signature = False
+typehints_use_signature_return = False
 typehints_document_rtype = True
 typehints_use_rtype = False
 typehints_defaults = "braces-after"
@@ -311,6 +317,10 @@ CONSTANTS = {
         "MOOCORE_HVAPPROX_DIMENSION_MAX",
     ]
 }
+CONSTANTS["RANK_QUERY_STRATEGIES"] = ", ".join(
+    f"``'{s}'``"
+    for s in moocore._nds_archive.BaseNDSForest.RANK_QUERY_STRATEGIES
+)
 
 rst_epilog = "\n".join(f".. |{k}| replace:: {v}" for k, v in CONSTANTS.items())
 
