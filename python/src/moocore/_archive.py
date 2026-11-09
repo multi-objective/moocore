@@ -21,6 +21,9 @@ def _remember_handle(handles, what):
 class BaseArchive(ABC):
     _lib_archive_free: ClassVar[Callable[..., Any]]
     _lib_archive_has_x_values: ClassVar[Callable[..., Any]]
+    _lib_archive_iter_free: ClassVar[Callable[..., Any]]
+    _lib_archive_iter_new: ClassVar[Callable[..., Any]]
+    _lib_archive_iter_next: ClassVar[Callable[..., Any]]
 
     def __init__(
         self,
@@ -69,11 +72,6 @@ class BaseArchive(ABC):
 
     def has_x_values(self) -> bool:
         """Return true if the archive stores 'x' values."""
-        # FIXME: enable the assert only when testing.
-        assert (
-            self._lib_archive_has_x_values(self._c_archive)
-            == self._has_x_values
-        )
         return self._has_x_values
 
     @abstractmethod
