@@ -1,4 +1,5 @@
 #include <float.h>
+#include <string.h> // memcpy()
 #include "whv.h"
 #include "common.h"
 
@@ -73,7 +74,7 @@ whv_preprocess_rectangles(double * rectangles, int nrow,
 }
 
 double
-rect_weighted_hv2d(double *data, int n, double * rectangles,
+rect_weighted_hv2d(const double * data_in, int n, double * rectangles,
                    int rectangles_nrow, const double * reference)
 {
 #define debug_print_point(k, p, r, rect)                                       \
@@ -116,6 +117,8 @@ rect_weighted_hv2d(double *data, int n, double * rectangles,
         return 0;
 
     const int nobj = 2;
+    double * data = MOOCORE_MALLOC((size_t) n * nobj, double);
+    memcpy(data, data_in, (size_t) n * nobj * sizeof(*data));
     qsort(data, n, 2 * sizeof(*data), &cmp_data_y_desc);
     qsort(rectangles, rectangles_nrow, (nobj * 2 + 1) * sizeof(*rectangles),
           &cmp_rectangles_y_desc);
@@ -176,6 +179,7 @@ rect_weighted_hv2d(double *data, int n, double * rectangles,
 return_whv:
     if (old_rectangles_nrow != rectangles_nrow)
         free (rectangles);
+    free(data);
 
     DEBUG2_PRINT("whv: %16.15g\n", whv);
     return whv;
