@@ -31,7 +31,7 @@ static double *
 gaussian_dist_sample(hype_sample_dist * dist, int nsamples)
 {
     const int nobj = 2;
-    double * samples = MOOCORE_MALLOC((size_t) nsamples * nobj, double);
+    double * samples = MOOCORE_MALLOC_SIZE(nsamples, (size_t) nobj * sizeof(double));
     /* FIXME: Dimo's paper uses a t vector instead of rho */
     double sigma_x = 0.25;
     double sigma_y = 0.25;
@@ -53,7 +53,7 @@ exp_dist_sample(hype_sample_dist * dist, int nsamples)
     const double *lower = dist->lower;
     const double *range = dist->range;
 
-    double * samples = MOOCORE_MALLOC((size_t) nsamples * nobj, double);
+    double * samples = MOOCORE_MALLOC_SIZE(nsamples, (size_t) nobj * sizeof(double));
     int n = (int)(0.5 * nsamples);
     double mu = dist->mu[0];
     rng_state * rng = dist->rng;
@@ -81,7 +81,7 @@ uniform_dist_sample(hype_sample_dist * dist, int nsamples)
     const double *lower = dist->lower;
     const double *range = dist->range;
     rng_state * rng = dist->rng;
-    double * samples = MOOCORE_MALLOC((size_t) nsamples * nobj, double);
+    double * samples = MOOCORE_MALLOC_SIZE(nsamples, (size_t) nobj * sizeof(double));
     for (int i = 0; i < nsamples; i++) {
         for (int d = 0; d < nobj; d++) {
             samples[i * nobj + d] = lower[d] + rng_random(rng) * range[d];
@@ -215,7 +215,7 @@ static double *
 normalise01(const double *points, size_t npoints, dimension_t dim,
             const double *lbound, const double *ubound)
 {
-    double * points2 = MOOCORE_MALLOC((size_t) dim * npoints, *points2);
+    double * points2 = MOOCORE_MALLOC_SIZE(npoints, dim * sizeof(*points2));
     memcpy(points2, points, sizeof(*points) * dim * npoints);
     normalise01_inplace(points2, npoints, dim, lbound, ubound);
     return points2;

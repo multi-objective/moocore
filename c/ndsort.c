@@ -205,7 +205,10 @@ int main(int argc, char *argv[])
         static const double upper_range = 0.9;
         static const double lower_range = 0.0;
 
-        double * data = MOOCORE_MALLOC((size + 3) * dim + size, *data);
+        double * data = moocore_malloc_flex(3 * (size_t) dim * sizeof(*data),
+                                            size,
+                                            ((size_t) dim + 1) * sizeof(*data),
+                                            __FILE__, __LINE__);
         double * ref = data + (size * dim);
         for (int d = 0; d < dim; d++)
             ref[d] = 1.0;

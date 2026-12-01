@@ -440,8 +440,8 @@ int main(int argc, char *argv[])
         }
     }
     // One block of bytes: the row pointers followed by the rows.
-    int **results = MOOCORE_MALLOC(sizeof(int) * numfiles * numfiles
-                                   + sizeof(int *) * numfiles, char);
+    int **results = MOOCORE_MALLOC_SIZE((size_t) numfiles,
+                                        sizeof(int *) + (size_t) numfiles * sizeof(int));
 
     for (k = 0; k < numfiles; k++) {
         results[k] = (int *) (results + numfiles) + k * numfiles;

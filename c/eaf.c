@@ -79,8 +79,8 @@ eaf_t * eaf_create(int nobj, int nruns, int npoints)
     eaf->maxsize = 256 + npoints / (2 * nruns);
     /* fprintf(stderr,"maxsize %ld = %d npoints, %d nruns\n", */
     /*         eaf->maxsize, npoints, nruns); */
-    eaf->data = MOOCORE_MALLOC(nobj * eaf->maxsize, objective_t);
-    eaf->bit_attained = MOOCORE_MALLOC(bit_nwords(nruns) * eaf->maxsize, bit_array);
+    eaf->data = MOOCORE_MALLOC_SIZE(eaf->maxsize, (size_t) nobj * sizeof(objective_t));
+    eaf->bit_attained = MOOCORE_MALLOC_SIZE(eaf->maxsize, bit_array_bytesize(nruns));
     return eaf;
 }
 
@@ -102,11 +102,10 @@ static void
 eaf_realloc(eaf_t * eaf, dimension_t nobj)
 {
     const int nruns = eaf->nruns;
-    eaf->data = MOOCORE_REALLOC(eaf->data, (size_t) nobj * eaf->maxsize,
-                                objective_t);
-    eaf->bit_attained = MOOCORE_REALLOC(eaf->bit_attained,
-                                        bit_nwords(nruns) * eaf->maxsize,
-                                        bit_array);
+    eaf->data = MOOCORE_REALLOC_SIZE(eaf->data, eaf->maxsize,
+                                     (size_t) nobj * sizeof(objective_t));
+    eaf->bit_attained = MOOCORE_REALLOC_SIZE(eaf->bit_attained, eaf->maxsize,
+                                             bit_array_bytesize(nruns));
 }
 
 objective_t *
@@ -257,7 +256,7 @@ eaf_compute_matrix(int * restrict eaf_npoints, double * restrict data, int nobj,
     free (level);
 
     int totalpoints = eaf_totalpoints(eaf, nlevels);
-    double * mat = MOOCORE_MALLOC((size_t) totalpoints * (nobj + 1), *mat);
+    double * mat = MOOCORE_MALLOC_SIZE(totalpoints, (size_t) (nobj + 1) * sizeof(*mat));
     eaf2matrix(mat, eaf, nobj, totalpoints, percentile, nlevels);
     eaf_free(eaf, nlevels);
     *eaf_npoints = totalpoints;
@@ -291,7 +290,7 @@ eaf2d(const objective_t * restrict data, const int * restrict cumsize, int nruns
     /* Access to the data is made via two arrays of pointers: ix, iy
        These are sorted, to allow for dimension sweeping */
 
-    const objective_t ** datax = MOOCORE_MALLOC(2 * ntotal, *datax);
+    const objective_t ** datax = MOOCORE_MALLOC_SIZE(ntotal, 2 * sizeof(*datax));
     const objective_t ** datay = datax + ntotal;
 
     for (int k = 0; k < ntotal; k++)
@@ -334,7 +333,7 @@ eaf2d(const objective_t * restrict data, const int * restrict cumsize, int nruns
     /* Setup tables to keep attainment statistics. In particular,
        save_attained is needed to cope with repeated values on the same
        axis. */
-    int * attained = MOOCORE_MALLOC(2 * nruns, *attained);
+    int * attained = MOOCORE_MALLOC_SIZE(nruns, 2 * sizeof(*attained));
     int * save_attained = attained + nruns;
     eaf_t ** eaf = MOOCORE_MALLOC(nlevels, *eaf);
 

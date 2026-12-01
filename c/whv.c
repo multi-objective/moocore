@@ -56,7 +56,7 @@ whv_preprocess_rectangles(double * rectangles, int nrow,
         *new_nrow_p = 0;
         return NULL;
     }
-    double *dest = MOOCORE_MALLOC((size_t) 5 * new_nrow, *dest);
+    double *dest = MOOCORE_MALLOC_SIZE(new_nrow, 5 * sizeof(*dest));
     skip[skip_nrow] = nrow;
     int j = 0, k = 0;
     for (int s = 0; s <= skip_nrow; s++) {

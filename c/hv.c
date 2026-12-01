@@ -67,7 +67,8 @@ fpli_setup_cdllist(const double * restrict data, dimension_t d,
     // list used by onec4dplusU().  The main CDLL will store all points + 1
     // sentinel.  The auxiliary list will store at most n - 1 points + 1
     // sentinel.
-    dlnode_t * head = MOOCORE_MALLOC(n + 1 + n, *head);
+    dlnode_t * head = moocore_malloc_flex(sizeof(*head), n, 2 * sizeof(*head),
+                                          __FILE__, __LINE__);
     size_t i = 1;
     for (size_t j = 0; j < n; j++) {
         /* Filters those points that do not strictly dominate the reference
@@ -86,11 +87,11 @@ fpli_setup_cdllist(const double * restrict data, dimension_t d,
 
     // Allocate single blocks of memory as much as possible.
     // We need space in r_next and r_prev for dimension 5 and above (d_stop - 1).
-    head->r_next = MOOCORE_MALLOC(2 * (d_stop - 1) * (n+1), head);
+    head->r_next = MOOCORE_MALLOC_SIZE(n + 1, 2U * (d_stop - 1) * sizeof(head));
     head->r_prev = head->r_next + (d_stop - 1) * (n+1);
     // We only need space in area and vol for dimension 4 and above (d-stop).
     // Also reserve space for n-1 auxiliary 3D points used by onec4dplusU().
-    head->area = MOOCORE_MALLOC(2 * d_stop * n + 3 * (n-1), *data);
+    head->area = MOOCORE_MALLOC_SIZE(n, (2U * d_stop + 3) * sizeof(*data));
     head->vol = head->area + d_stop * n;
     head->x = NULL; // head contains no data
     head->ignore = 0;  // should never get used

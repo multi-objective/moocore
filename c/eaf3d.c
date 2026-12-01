@@ -741,7 +741,7 @@ eaf3d(objective_t * restrict data, const int * restrict cumsize, int nruns,
        This way we do not need to do avl_alloc_tree for each tree, which
        creates a lot of small memory chunks.
     */
-    avl_tree_t ** set = MOOCORE_MALLOC(2 * nruns, avl_tree_t);
+    avl_tree_t ** set = MOOCORE_MALLOC_SIZE(nruns, 2 * sizeof(avl_tree_t));
     avl_tree_t ** level = MOOCORE_MALLOC(nruns, avl_tree_t);
     avl_tree_t ** output = MOOCORE_MALLOC(nruns, avl_tree_t);
 

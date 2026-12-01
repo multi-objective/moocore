@@ -41,7 +41,7 @@ transform_and_filter(const double * restrict data, size_t * restrict npoints_p,
        - [ ] Maybe transpose the matrix so that each column can be processed independently.
     */
     size_t npoints = *npoints_p;
-    double * points = MOOCORE_MALLOC(dim * npoints, *points);
+    double * points = MOOCORE_MALLOC_SIZE(npoints, dim * sizeof(*points));
     size_t i, j;
     // Transform points (ref - points)
     for (i = 0, j = 0; i < npoints; i++) {
