@@ -31,11 +31,9 @@
 #include <windows.h>
 
 static inline uint64_t
-FILETIME_to_usec(FILETIME ft)
+FILETIME_to_ticks(FILETIME ft)
 {
-    uint64_t ticks = ((uint64_t)ft.dwHighDateTime << 32)
-        | (uint64_t)ft.dwLowDateTime;
-    return ticks / 10ULL; // 100-ns -> us
+    return ((uint64_t)ft.dwHighDateTime << 32) | (uint64_t)ft.dwLowDateTime;
 }
 #endif
 
@@ -66,9 +64,9 @@ static double get_virtual_time(void)
     FILETIME starttime, exittime, kerneltime, usertime;
     if (GetProcessTimes(GetCurrentProcess(),
                         &starttime, &exittime, &kerneltime, &usertime) != 0) {
-        uint64_t total_usec = FILETIME_to_usec(kerneltime)
-            + FILETIME_to_usec(usertime);
-        return (double)total_usec / 1e6;
+        uint64_t total_usec = FILETIME_to_ticks(kerneltime)
+            + FILETIME_to_ticks(usertime);
+        return (double)total_usec / 1e7; // 100-ns units -> seconds
     }
 #else
     struct rusage res;
