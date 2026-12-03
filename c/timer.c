@@ -30,6 +30,8 @@
 #else
 #include <windows.h>
 
+static double qp_frequency = 0;
+
 static inline uint64_t
 FILETIME_to_ticks(FILETIME ft)
 {
@@ -40,16 +42,15 @@ FILETIME_to_ticks(FILETIME ft)
 #include "timer.h"
 #include "maxminclamp.h"
 
-static double virtual_time, real_time;
-static double stop_virtual_time, stop_real_time;
-
-static double get_wall_time(void)
+static inline double
+get_wall_time(void)
 {
 #if defined(_WIN32) && !defined(__CYGWIN__)
     LARGE_INTEGER counter, frequency;
-    if (likely(QueryPerformanceFrequency(&frequency)
-               && QueryPerformanceCounter(&counter)))
-        return (double)counter.QuadPart / (double)frequency.QuadPart;
+    if (qp_frequency == 0 && QueryPerformanceFrequency(&frequency))
+        qp_frequency = (double)frequency.QuadPart;
+    if (likely(qp_frequency > 0 && QueryPerformanceCounter(&counter)))
+        return (double)counter.QuadPart / qp_frequency;
 #else
     struct timespec tp;
     if (likely(clock_gettime(CLOCK_MONOTONIC, &tp) == 0))
@@ -58,18 +59,25 @@ static double get_wall_time(void)
     return HUGE_VAL;
 }
 
-static double get_virtual_time(void)
+static inline double
+get_virtual_time(void)
 {
 #if defined(_WIN32) && !defined(__CYGWIN__)
     FILETIME starttime, exittime, kerneltime, usertime;
-    if (GetProcessTimes(GetCurrentProcess(),
-                        &starttime, &exittime, &kerneltime, &usertime) != 0) {
+    if (likely(GetProcessTimes(
+                   GetCurrentProcess(),
+                   &starttime, &exittime, &kerneltime, &usertime) != 0)) {
         uint64_t total_ticks = FILETIME_to_ticks(kerneltime) + FILETIME_to_ticks(usertime);
         return (double)total_ticks / 1e7; // 100-ns units -> seconds
     }
 #else
+#if defined(__linux__) && defined(CLOCK_PROCESS_CPUTIME_ID)
+    struct timespec tp;
+    if (likely(clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &tp) == 0))
+        return (double)tp.tv_sec + (double)tp.tv_nsec / 1e9;
+#endif
     struct rusage res;
-    if (getrusage(RUSAGE_SELF, &res) == 0) {
+    if (likely(getrusage(RUSAGE_SELF, &res) == 0)) {
         // Convert everything to microseconds.
         int64_t total_usec = ((int64_t)res.ru_utime.tv_sec + (int64_t)res.ru_stime.tv_sec) * 1000000
             + (int64_t)res.ru_utime.tv_usec + (int64_t)res.ru_stime.tv_usec;
@@ -80,10 +88,14 @@ static double get_virtual_time(void)
     return HUGE_VAL;
 }
 
-static double get_time(TIMER_TYPE type)
+static inline double
+get_time(TIMER_TYPE type)
 {
     return (type == REAL_TIME) ? get_wall_time() : get_virtual_time();
 }
+
+static double virtual_time, real_time;
+static double stop_virtual_time, stop_real_time;
 
 /*
  *  The virtual time of day and the real time of day are calculated and
