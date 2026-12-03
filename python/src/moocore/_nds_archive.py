@@ -277,21 +277,27 @@ class BaseNDSForest(BaseArchive):
         if it == ffi.NULL:
             raise MemoryError("failed to create iterator")
         it = ffi.gc(it, lib.nds_forest_iter_free)
-        rank = ffi.new("size_t *")
-        z = np.empty(self._dim)
-        z_c = ffi.from_buffer("double []", z)
-        x = ffi.new("const void **") if self.has_x_values() else ffi.NULL
-        while True:
-            rc = lib.nds_forest_iter_next(it, rank, z_c, x)
-            if rc == 1:
-                x_handle = None if x == ffi.NULL else ffi.from_handle(x[0])
-                yield rank[0], z, x_handle
-            elif rc == 0:
-                break
-            else:
-                raise RuntimeError(
-                    "invalid 'BaseNDSForest' iterator, did you modify the archive?"
-                )
+        try:
+            rank = ffi.new("size_t *")
+            z = np.empty(self._dim)
+            z_c = ffi.from_buffer("double []", z)
+            x = ffi.new("const void **") if self.has_x_values() else ffi.NULL
+            while True:
+                rc = lib.nds_forest_iter_next(it, rank, z_c, x)
+                if rc == 1:
+                    x_handle = None if x == ffi.NULL else ffi.from_handle(x[0])
+                    yield rank[0], z, x_handle
+                elif rc == 0:
+                    break
+                else:
+                    raise RuntimeError(
+                        "invalid 'BaseNDSForest' iterator, did you modify the archive?"
+                    )
+        finally:
+            # lib.nds_forest_iter_free() needs the archive to be alive, but it
+            # is possible that Python frees 'self' before 'it', so we
+            # explicitly free the iterator while this frame still retains self.
+            ffi.release(it)
 
     def has_x_values(self) -> bool:
         """Return true if the archive stores 'x' values."""
