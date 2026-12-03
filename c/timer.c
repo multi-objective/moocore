@@ -3,6 +3,12 @@
  Global timer functions.
 
 *************************************************************************/
+
+// Expose POSIX clocks in strict C mode, including older BSD headers.
+#if !defined(_POSIX_C_SOURCE) && (!defined(_WIN32) || defined(__CYGWIN__))
+#define _POSIX_C_SOURCE 200112L
+#endif
+
 #include "config.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -14,92 +20,64 @@
 #endif
 
 #if defined(_WIN32) && !defined(WIN32_LEAN_AND_MEAN)
+// Include only the minimum from windows.h
 #define WIN32_LEAN_AND_MEAN
 #endif
 
-#ifdef _MSC_VER
-#include <time.h> // for struct timespec and timespec_get
-#else
-#include <sys/time.h> // for struct timeval and gettimeofday
-#endif
-
-#ifndef _WIN32
+#if !defined(_WIN32) || defined(__CYGWIN__)
+#include <time.h> // for clock_gettime and CLOCK_MONOTONIC
 #include <sys/resource.h> // for getrusage
 #else
-/*
-  Windows CPU timing adapted from a getrusage implementation according to:
-  The Open Group Base Specifications Issue 6
-  IEEE Std 1003.1, 2004 Edition
-
-  THIS SOFTWARE IS NOT COPYRIGHTED
-
-  This source code is offered for use in the public domain. You may
-  use, modify or distribute it freely.
-
-  This code is distributed in the hope that it will be useful but
-  WITHOUT ANY WARRANTY. ALL WARRANTIES, EXPRESS OR IMPLIED ARE HEREBY
-  DISCLAIMED. This includes but is not limited to warranties of
-  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-
-  Contributed by:
-  Ramiro Polla <ramiro@lisha.ufsc.br>
-
-  Modified by:
-
-  Manuel Lopez-Ibanez <manuel.lopez-ibanez@manchester.ac.uk>
-    * Remove dependency with <sys/resources.h>
-
-**************************************************************************/
-
-/* Include only the minimum from windows.h */
 #include <windows.h>
 
+static double qp_frequency = 0;
+
 static inline uint64_t
-FILETIME_to_usec(FILETIME ft)
+FILETIME_to_ticks(FILETIME ft)
 {
-    uint64_t ticks = ((uint64_t)ft.dwHighDateTime << 32)
-        | (uint64_t)ft.dwLowDateTime;
-    return ticks / 10ULL; // 100-ns -> us
+    return ((uint64_t)ft.dwHighDateTime << 32) | (uint64_t)ft.dwLowDateTime;
 }
 #endif
 
 #include "timer.h"
 #include "maxminclamp.h"
 
-static double virtual_time, real_time;
-static double stop_virtual_time, stop_real_time;
-
-static double get_wall_time(void)
+static inline double
+get_wall_time(void)
 {
-#ifdef _MSC_VER
-    struct timespec tp;
-    if (likely(timespec_get(&tp, TIME_UTC) == TIME_UTC))
-        return (double)tp.tv_sec + (double)tp.tv_nsec / 1e9;
+#if defined(_WIN32) && !defined(__CYGWIN__)
+    LARGE_INTEGER counter, frequency;
+    if (qp_frequency == 0 && QueryPerformanceFrequency(&frequency))
+        qp_frequency = (double)frequency.QuadPart;
+    if (likely(qp_frequency > 0 && QueryPerformanceCounter(&counter)))
+        return (double)counter.QuadPart / qp_frequency;
 #else
-    struct timeval tp;
-    if (likely(gettimeofday(&tp, NULL) == 0)) {
-        // Convert everything to microseconds.
-        int64_t total_usec = (int64_t)tp.tv_sec * 1000000 + (int64_t)tp.tv_usec;
-        // Convert total microseconds to seconds as double
-        return (double)total_usec / 1e6;
-    }
+    struct timespec tp;
+    if (likely(clock_gettime(CLOCK_MONOTONIC, &tp) == 0))
+        return (double)tp.tv_sec + (double)tp.tv_nsec / 1e9;
 #endif
     return HUGE_VAL;
 }
 
-static double get_virtual_time(void)
+static inline double
+get_virtual_time(void)
 {
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(__CYGWIN__)
     FILETIME starttime, exittime, kerneltime, usertime;
-    if (GetProcessTimes(GetCurrentProcess(),
-                        &starttime, &exittime, &kerneltime, &usertime) != 0) {
-        uint64_t total_usec = FILETIME_to_usec(kerneltime)
-            + FILETIME_to_usec(usertime);
-        return (double)total_usec / 1e6;
+    if (likely(GetProcessTimes(
+                   GetCurrentProcess(),
+                   &starttime, &exittime, &kerneltime, &usertime) != 0)) {
+        uint64_t total_ticks = FILETIME_to_ticks(kerneltime) + FILETIME_to_ticks(usertime);
+        return (double)total_ticks / 1e7; // 100-ns units -> seconds
     }
 #else
+#if defined(__linux__) && defined(CLOCK_PROCESS_CPUTIME_ID)
+    struct timespec tp;
+    if (likely(clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &tp) == 0))
+        return (double)tp.tv_sec + (double)tp.tv_nsec / 1e9;
+#endif
     struct rusage res;
-    if (getrusage(RUSAGE_SELF, &res) == 0) {
+    if (likely(getrusage(RUSAGE_SELF, &res) == 0)) {
         // Convert everything to microseconds.
         int64_t total_usec = ((int64_t)res.ru_utime.tv_sec + (int64_t)res.ru_stime.tv_sec) * 1000000
             + (int64_t)res.ru_utime.tv_usec + (int64_t)res.ru_stime.tv_usec;
@@ -110,10 +88,14 @@ static double get_virtual_time(void)
     return HUGE_VAL;
 }
 
-static double get_time(TIMER_TYPE type)
+static inline double
+get_time(TIMER_TYPE type)
 {
     return (type == REAL_TIME) ? get_wall_time() : get_virtual_time();
 }
+
+static double virtual_time, real_time;
+static double stop_virtual_time, stop_real_time;
 
 /*
  *  The virtual time of day and the real time of day are calculated and
