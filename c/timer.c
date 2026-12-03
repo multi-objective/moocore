@@ -19,7 +19,6 @@
 
 #ifdef _MSC_VER
 #include <time.h> // for struct timespec and timespec_get
-#include <winsock2.h> // for struct timeval
 #else
 #include <sys/time.h> // for struct timeval and gettimeofday
 #endif
@@ -28,8 +27,7 @@
 #include <sys/resource.h> // for getrusage
 #else
 /*
-  getrusage
-  Implementation according to:
+  Windows CPU timing adapted from a getrusage implementation according to:
   The Open Group Base Specifications Issue 6
   IEEE Std 1003.1, 2004 Edition
 
@@ -52,73 +50,21 @@
     * Remove dependency with <sys/resources.h>
 
 **************************************************************************/
-/*
- * resource.h
- * This file has no copyright assigned and is placed in the Public Domain.
- * This file is a part of the mingw-runtime package.
- * No warranty is given; refer to the file DISCLAIMER within the package.
- *
- * Based on:
- * http://www.opengroup.org/onlinepubs/000095399/basedefs/sys/resource.h.html
- */
-#define RUSAGE_SELF     (1<<0)
-#define RUSAGE_CHILDREN (1<<1)
-
-struct rusage {
-    struct timeval ru_utime;	/* user time used */
-    struct timeval ru_stime;	/* system time used */
-};
 
 /* Include only the minimum from windows.h */
 #include <windows.h>
 
-static void
-FILETIME_to_timeval (struct timeval *tv, FILETIME *ft)
+static inline uint64_t
+FILETIME_to_usec(FILETIME ft)
 {
-    uint64_t fulltime = (((uint64_t) ft->dwHighDateTime) << 32)
-        | (uint64_t) ft->dwLowDateTime;
-    fulltime /= 10ULL; /* 100-ns -> us */
-    tv->tv_sec  = (__typeof__(tv->tv_sec))(fulltime / 1000000ULL);
-    tv->tv_usec = (__typeof__(tv->tv_usec))(fulltime % 1000000ULL);
-}
-
-static int __cdecl
-getrusage(int who, struct rusage *r_usage)
-{
-    if (!r_usage) {
-        // errno = EFAULT;
-        return -1;
-    }
-
-    if (who != RUSAGE_SELF) {
-        // errno = EINVAL;
-        return -1;
-    }
-
-    FILETIME starttime, exittime, kerneltime, usertime;
-    if (GetProcessTimes (GetCurrentProcess(),
-                         &starttime, &exittime,
-                         &kerneltime, &usertime) == 0) {
-        return -1;
-    }
-    FILETIME_to_timeval(&r_usage->ru_stime, &kerneltime);
-    FILETIME_to_timeval(&r_usage->ru_utime, &usertime);
-    return 0;
+    uint64_t ticks = ((uint64_t)ft.dwHighDateTime << 32)
+        | (uint64_t)ft.dwLowDateTime;
+    return ticks / 10ULL; // 100-ns -> us
 }
 #endif
 
 #include "timer.h"
 #include "maxminclamp.h"
-
-static inline double
-TIMER_CPUTIME(struct rusage res)
-{
-    // Convert everything to microseconds.
-    int64_t total_usec = ((int64_t)res.ru_utime.tv_sec + (int64_t)res.ru_stime.tv_sec) * 1000000
-        + (int64_t)res.ru_utime.tv_usec + (int64_t)res.ru_stime.tv_usec;
-    // Convert total microseconds to seconds as double
-    return (double)total_usec / 1e6;
-}
 
 static double virtual_time, real_time;
 static double stop_virtual_time, stop_real_time;
@@ -143,10 +89,24 @@ static double get_wall_time(void)
 
 static double get_virtual_time(void)
 {
+#ifdef _WIN32
+    FILETIME starttime, exittime, kerneltime, usertime;
+    if (GetProcessTimes(GetCurrentProcess(),
+                        &starttime, &exittime, &kerneltime, &usertime) != 0) {
+        uint64_t total_usec = FILETIME_to_usec(kerneltime)
+            + FILETIME_to_usec(usertime);
+        return (double)total_usec / 1e6;
+    }
+#else
     struct rusage res;
-    if (getrusage(RUSAGE_SELF, &res) == 0)
-        return TIMER_CPUTIME(res);
-    assert(false);
+    if (getrusage(RUSAGE_SELF, &res) == 0) {
+        // Convert everything to microseconds.
+        int64_t total_usec = ((int64_t)res.ru_utime.tv_sec + (int64_t)res.ru_stime.tv_sec) * 1000000
+            + (int64_t)res.ru_utime.tv_usec + (int64_t)res.ru_stime.tv_usec;
+        // Convert total microseconds to seconds as double
+        return (double)total_usec / 1e6;
+    }
+#endif
     return HUGE_VAL;
 }
 
