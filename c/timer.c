@@ -12,9 +12,20 @@
 #if DEBUG >= 1
 #include <stdio.h>
 #endif
-#include <sys/time.h> /* for struct timeval */
-#ifndef WIN32
-#include <sys/resource.h> /* for getrusage */
+
+#if defined(_WIN32) && !defined(WIN32_LEAN_AND_MEAN)
+#define WIN32_LEAN_AND_MEAN
+#endif
+
+#ifdef _MSC_VER
+#include <time.h> // for struct timespec and timespec_get
+#include <winsock2.h> // for struct timeval
+#else
+#include <sys/time.h> // for struct timeval and gettimeofday
+#endif
+
+#ifndef _WIN32
+#include <sys/resource.h> // for getrusage
 #else
 /*
   getrusage
@@ -59,18 +70,16 @@ struct rusage {
 };
 
 /* Include only the minimum from windows.h */
-#define WIN32_LEAN_AND_MEAN
-#include <stdint.h>
 #include <windows.h>
 
 static void
 FILETIME_to_timeval (struct timeval *tv, FILETIME *ft)
 {
-    int64_t fulltime = ((((int64_t) ft->dwHighDateTime) << 32)
-                        | ((int64_t) ft->dwLowDateTime));
-    fulltime /= 10LL; /* 100-ns -> us */
-    tv->tv_sec  = (__typeof__(tv->tv_sec)) fulltime / 1000000L;
-    tv->tv_usec = (__typeof__(tv->tv_sec)) fulltime % 1000000L;
+    uint64_t fulltime = (((uint64_t) ft->dwHighDateTime) << 32)
+        | (uint64_t) ft->dwLowDateTime;
+    fulltime /= 10ULL; /* 100-ns -> us */
+    tv->tv_sec  = (__typeof__(tv->tv_sec))(fulltime / 1000000ULL);
+    tv->tv_usec = (__typeof__(tv->tv_usec))(fulltime % 1000000ULL);
 }
 
 static int __cdecl
@@ -111,23 +120,25 @@ TIMER_CPUTIME(struct rusage res)
     return (double)total_usec / 1e6;
 }
 
-static inline double
-TIMER_WALLTIME(struct timeval tp)
-{
-    // Convert everything to microseconds.
-    int64_t total_usec = (int64_t)tp.tv_sec * 1000000 + (int64_t)tp.tv_usec;
-    // Convert total microseconds to seconds as double
-    return (double)total_usec / 1e6;
-}
-
 static double virtual_time, real_time;
 static double stop_virtual_time, stop_real_time;
 
 static double get_wall_time(void)
 {
+#ifdef _MSC_VER
+    struct timespec tp;
+    if (likely(timespec_get(&tp, TIME_UTC) == TIME_UTC))
+        return (double)tp.tv_sec + (double)tp.tv_nsec / 1e9;
+#else
     struct timeval tp;
-    gettimeofday(&tp, NULL);
-    return TIMER_WALLTIME(tp);
+    if (likely(gettimeofday(&tp, NULL) == 0)) {
+        // Convert everything to microseconds.
+        int64_t total_usec = (int64_t)tp.tv_sec * 1000000 + (int64_t)tp.tv_usec;
+        // Convert total microseconds to seconds as double
+        return (double)total_usec / 1e6;
+    }
+#endif
+    return HUGE_VAL;
 }
 
 static double get_virtual_time(void)
