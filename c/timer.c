@@ -64,9 +64,8 @@ static double get_virtual_time(void)
     FILETIME starttime, exittime, kerneltime, usertime;
     if (GetProcessTimes(GetCurrentProcess(),
                         &starttime, &exittime, &kerneltime, &usertime) != 0) {
-        uint64_t total_usec = FILETIME_to_ticks(kerneltime)
-            + FILETIME_to_ticks(usertime);
-        return (double)total_usec / 1e7; // 100-ns units -> seconds
+        uint64_t total_ticks = FILETIME_to_ticks(kerneltime) + FILETIME_to_ticks(usertime);
+        return (double)total_ticks / 1e7; // 100-ns units -> seconds
     }
 #else
     struct rusage res;
