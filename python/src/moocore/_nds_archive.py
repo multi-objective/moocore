@@ -286,7 +286,8 @@ class BaseNDSForest(BaseArchive):
                 rc = lib.nds_forest_iter_next(it, rank, z_c, x)
                 if rc == 1:
                     x_handle = None if x == ffi.NULL else ffi.from_handle(x[0])
-                    yield rank[0], z, x_handle
+                    # Return a copy of z, so that list(self) works as expected.
+                    yield rank[0], z.copy(), x_handle
                 elif rc == 0:
                     break
                 else:

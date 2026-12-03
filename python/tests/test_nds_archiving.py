@@ -94,6 +94,7 @@ def test_invalid_iterator(dim):
         for r, z, x in archive:
             archive.add(np.full(dim, 1))
 
+    # The archive was modified.
     assert len(archive) == n + 1
 
     # Test that the iterator keeps the archive alive.
@@ -103,3 +104,25 @@ def test_invalid_iterator(dim):
     assert r < n + 1
     assert len(z) == dim
     assert x is None
+
+
+@pytest.mark.parametrize("dim", [2, 3])
+def test_conversion_to_list(dim):
+    archive = moocore.NDSortedArchive(dim)
+    n = 5
+    z = np.arange(n)
+    z = np.full(dim, 1) * z[:, np.newaxis]
+    archive.add_many(z)
+    res = []
+    for r, z, x in archive:
+        res.append((r, z.copy(), x))
+
+    res2 = list(archive)
+
+    def archive_lists_equal(list1, list2):
+        return len(list1) == len(list2) and all(
+            r1 == r2 and np.array_equal(z1, z2) and x1 == x2
+            for (r1, z1, x1), (r2, z2, x2) in zip(list1, list2)
+        )
+
+    assert archive_lists_equal(res, res2)
