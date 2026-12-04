@@ -165,21 +165,27 @@ class BaseUnboundedArchive(BaseArchive):
         if it == ffi.NULL:
             raise MemoryError("failed to create iterator")
         it = ffi.gc(it, self._lib_archive_iter_free)
-        z = np.empty(self._dim)
-        x = ffi.new("const void **") if self.has_x_values() else ffi.NULL
-        while True:
+        try:
+            z = np.empty(self._dim)
             z_c = ffi.from_buffer("double []", z)
-            rc = self._lib_archive_iter_next(it, z_c, x)
-            if rc == 1:
-                z *= self._minmax
-                x_handle = None if x == ffi.NULL else ffi.from_handle(x[0])
-                yield z, x_handle
-            elif rc == 0:
-                break
-            else:
-                raise RuntimeError(
-                    "invalid 'BaseUnboundedArchive' iterator, did you modify the archive?"
-                )
+            x = ffi.new("const void **") if self.has_x_values() else ffi.NULL
+            while True:
+                rc = self._lib_archive_iter_next(it, z_c, x)
+                if rc == 1:
+                    x_handle = None if x == ffi.NULL else ffi.from_handle(x[0])
+                    # Create a copy of z, so that list(self) works as expected.
+                    yield z * self._minmax, x_handle
+                elif rc == 0:
+                    break
+                else:
+                    raise RuntimeError(
+                        "invalid 'BaseUnboundedArchive' iterator, did you modify the archive?"
+                    )
+        finally:
+            # _lib_archive_iter_free() needs the archive to be alive, but it is
+            # possible that Python frees 'self' before 'it', so we explicitly
+            # free the iterator while this frame still retains self.
+            ffi.release(it)
 
     def __len__(self) -> int:
         """Return the total number of points stored in the archive (including duplicates)."""

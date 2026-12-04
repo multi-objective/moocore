@@ -305,6 +305,28 @@ def test_duplicate_add_invalidates_iterator(dim):
 
 
 @pytest.mark.parametrize("dim", [2, 3])
+def test_conversion_to_list(dim):
+    archive = moocore.UnboundedArchive(dim, has_x_values=True)
+    n = 5
+    z = np.arange(n)[:, np.newaxis]
+    z = np.hstack((z[::-1], np.tile(z, dim - 1)))
+    archive.add_many(z, x=list("abcde"))
+    res = []
+    for z, x in archive:
+        res.append((z.copy(), x))
+
+    res2 = list(archive)
+
+    def archive_lists_equal(list1, list2):
+        return len(list1) == len(list2) and all(
+            np.array_equal(z1, z2) and x1 == x2
+            for (z1, x1), (z2, x2) in zip(list1, list2)
+        )
+
+    assert archive_lists_equal(res, res2)
+
+
+@pytest.mark.parametrize("dim", [2, 3])
 def test_maximise(dim):
     maximise = np.array([True, False, True])
     n = 20
