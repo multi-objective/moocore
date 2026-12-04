@@ -50,11 +50,11 @@ class BaseArchive(ABC):
         # destructor called.
         self._c_archive = ffi.gc(self._c_archive, self._lib_archive_free)
 
+        self._has_x_values = has_x_values
         # Python objects stored in C will be freed by Python unless we keep a
         # reference to them in Python. This dictionary keeps those objects alive until
         # we decide to free or move them to another front.
         self._x_handles = {}
-        self._has_x_values = has_x_values
         # FIXME: Using a set() instead of a dictionary is probably faster. We
         # can store the output of ffi.new_handle() directly in the set.
         # However, when retrieving handles from C, two handles may compare
@@ -465,8 +465,6 @@ class NDTreeArchive(BaseUnboundedArchive):
         return max_children, max_bucket_size
 
     def _setup_c_archive(self, keep_duplicates: bool, has_x_values: bool):
-        # ffi.gc() ensures that the pointer is registered with the GC and the C
-        # destructor called.
         x_is_null = not has_x_values
         return self._lib_archive_new(
             self.dim,
@@ -570,11 +568,11 @@ def UnboundedArchive(  # noqa: N802
     keep_duplicates: bool = False,
     has_x_values: bool = False,
 ) -> BaseUnboundedArchive:
-    """Create an empty unbounded-size nondominated archive. The type of archive built depends on dim.
+    """Create an unbounded-size nondominated archive.
 
     A nondominated archive is a data structure that stores only nondominated points and allows efficient updates with new points.  When a new point is added, if the new point is (weakly)-dominated by an existing point in the archive, the point would be rejected. If the new point is not (weakly)-dominated, it will be accepted. Points in the archive (weakly)-dominated by the new one will be removed.  If the archive allows duplicates, then duplicated points, i.e., weakly-dominated but not dominated, are allowed in the archive.
 
-    These archives are unbounded, that is, there is no limit in the number of nondominated points that can be stored in the archive.
+    The archive is unbounded, that is, there is no limit in the number of nondominated points that can be stored in the archive.
 
     The archive can optionally store an arbitrary Python object (`x`-value) associated to each point. When the archive allows duplicates, duplicated points may be associated to different Python objects.
 
@@ -668,7 +666,7 @@ def UnboundedArchive(  # noqa: N802
     >>> [10, 10, 10] in arch
     False
 
-    And we can retrieve the object associated to a particular point:
+    And we can retrieve the object associated with a particular point:
 
     >>> arch.get_x_values_of_vector([9, 9, 9])
     ['d', 'e']
