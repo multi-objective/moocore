@@ -9,6 +9,14 @@
  * treap2d.h: New.
  * pareto.c, nondominated.c, hv3d_priv.h: Use Treap instead of AVL-tree.
  * avl_tiny.h: Delete.
+ * common.h (moocore_malloc): Stop with an error if the requested size
+   overflows `size_t` using `ckd_mul()` (#11).
+   (moocore_calloc, moocore_realloc, moocore_malloc_flex, MOOCORE_MALLOC_SIZE,
+   MOOCORE_CALLOC, MOOCORE_REALLOC, MOOCORE_REALLOC_SIZE,
+   MOOCORE_MALLOC_FLEX): New.
+   Replace unchecked calls to malloc(), calloc() and realloc() by these
+   wrappers, except where callers already return an error code
+   (hv_inex_list() and the UnboundedArchive implementation).
 
 
 ## 0.19.2

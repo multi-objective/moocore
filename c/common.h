@@ -38,21 +38,120 @@ void warnprintf(const char *format,...) ATTRIBUTE_FORMAT_PRINTF(1, 2);
 #endif // R_PACKAGE
 
 #include <stdbool.h>
+#include <errno.h>
+#include <stdint.h> // SIZE_MAX
+#include <stdlib.h> // malloc, calloc, realloc
+
+#if !defined(__cplusplus) && defined(__has_include)
+# if __has_include(<stdckdint.h>)
+#  include <stdckdint.h>
+# endif
+#endif
+
+#ifndef ckd_mul
+# if defined(__has_builtin)
+#  if __has_builtin(__builtin_mul_overflow)
+#   define ckd_mul(RES, A, B) __builtin_mul_overflow((A), (B), (RES))
+#  endif
+# elif defined(__GNUC__) && __GNUC__ >= 5
+#  define ckd_mul(RES, A, B) __builtin_mul_overflow((A), (B), (RES))
+# endif
+#endif
+
+#ifndef ckd_mul
+/* Fallback for compilers without <stdckdint.h> or __builtin_mul_overflow.
+   Same check as reallocarray() in OpenBSD:
+   https://github.com/libressl/openbsd/blob/master/src/lib/libc/stdlib/reallocarray.c */
+static inline bool
+moocore_ckd_mul_size(size_t * res, size_t a, size_t b)
+{
+    *res = a * b;
+    // sqrt(SIZE_MAX + 1): if both are smaller, the product cannot overflow.
+    const size_t mul_no_overflow = (size_t)1 << (sizeof(size_t) * 4);
+    return (a >= mul_no_overflow || b >= mul_no_overflow)
+        && a > 0 && SIZE_MAX / a < b;
+}
+# define ckd_mul(RES, A, B) moocore_ckd_mul_size((RES), (A), (B))
+#endif
+
+/* The wrappers below stop with an error if NMEMB * SIZE overflows or if the
+   allocation fails.  A NULL result is only returned when NMEMB * SIZE is
+   zero, because malloc(0) may return NULL.  */
 static inline void *
 moocore_malloc(size_t nmemb, size_t size, const char *file, int line)
 {
-    // FIXME: Check multiplication overflow.
-    // https://github.com/bminor/glibc/blob/e64a1e81aadf6c401174ac9471ced0f0125c2912/malloc/malloc.c#L3709
-    // https://github.com/libressl/openbsd/blob/master/src/lib/libc/stdlib/reallocarray.c
-    // https://github.com/python/cpython/blob/89df62c12093bfa079860a93032468ebece3774d/Include/internal/mimalloc/mimalloc/internal.h#L323
-    void * p = malloc(nmemb * size);
-    if (unlikely(!p))
+    size_t total_size = 0;
+    if (unlikely(ckd_mul(&total_size, nmemb, size))) {
+        errno = ENOMEM;
+        moocore_perror("%s:%d: malloc (%zu * %zu) overflows size_t",
+                       file, line, nmemb, size);
+    }
+    void * p = malloc(total_size);
+    if (unlikely(!p && total_size > 0))
         moocore_perror("%s:%d: malloc (%zu * %zu) failed",
                        file, line, nmemb, size);
     return p;
 }
 
+static inline void *
+moocore_calloc(size_t nmemb, size_t size, const char *file, int line)
+{
+    size_t total_size = 0;
+    if (unlikely(ckd_mul(&total_size, nmemb, size))) {
+        errno = ENOMEM;
+        moocore_perror("%s:%d: calloc (%zu * %zu) overflows size_t",
+                       file, line, nmemb, size);
+    }
+    void * p = calloc(nmemb, size);
+    if (unlikely(!p && total_size > 0))
+        moocore_perror("%s:%d: calloc (%zu * %zu) failed",
+                       file, line, nmemb, size);
+    return p;
+}
+
+static inline void *
+moocore_realloc(void * ptr, size_t nmemb, size_t size, const char *file, int line)
+{
+    size_t total_size = 0;
+    if (unlikely(ckd_mul(&total_size, nmemb, size))) {
+        errno = ENOMEM;
+        moocore_perror("%s:%d: realloc (%zu * %zu) overflows size_t",
+                       file, line, nmemb, size);
+    }
+    void * p = realloc(ptr, total_size);
+    if (unlikely(!p && total_size > 0))
+        moocore_perror("%s:%d: realloc (%zu * %zu) failed",
+                       file, line, nmemb, size);
+    return p;
+}
+
 #define MOOCORE_MALLOC(NMEMB, TYPE) moocore_malloc((NMEMB), sizeof(TYPE), __FILE__, __LINE__)
+#define MOOCORE_MALLOC_SIZE(NMEMB, SIZE) moocore_malloc((NMEMB), (SIZE), __FILE__, __LINE__)
+#define MOOCORE_CALLOC(NMEMB, TYPE) moocore_calloc((NMEMB), sizeof(TYPE), __FILE__, __LINE__)
+#define MOOCORE_REALLOC(PTR, NMEMB, TYPE) moocore_realloc((PTR), (NMEMB), sizeof(TYPE), __FILE__, __LINE__)
+#define MOOCORE_REALLOC_SIZE(PTR, NMEMB, SIZE) moocore_realloc((PTR), (NMEMB), (SIZE), __FILE__, __LINE__)
+
+static inline void *
+moocore_malloc_flex(size_t header_size, size_t nmemb, size_t elem_size,
+                    const char *file, int line)
+{
+    size_t total_size = 0;
+    if (unlikely(ckd_mul(&total_size, nmemb, elem_size)
+                 || total_size > SIZE_MAX - header_size)) {
+        errno = ENOMEM;
+        moocore_perror("%s:%d: malloc (%zu + %zu * %zu) overflows size_t",
+                       file, line, header_size, nmemb, elem_size);
+    }
+    total_size += header_size;
+    void * p = malloc(total_size);
+    if (unlikely(!p && total_size > 0))
+        moocore_perror("%s:%d: malloc (%zu + %zu * %zu) failed",
+                       file, line, header_size, nmemb, elem_size);
+    return p;
+}
+
+#define MOOCORE_MALLOC_FLEX(HEADER_TYPE, NMEMB, ELEM_TYPE) \
+    moocore_malloc_flex(sizeof(HEADER_TYPE), (NMEMB), sizeof(ELEM_TYPE), __FILE__, __LINE__)
 
 #include "maxminclamp.h"
 
