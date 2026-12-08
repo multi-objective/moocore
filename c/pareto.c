@@ -243,7 +243,11 @@ pareto_rank_2d(int * restrict rank, const double * restrict points, size_t size)
 /**
    Brute-force but using find_nondominated_set_kung().
 
-   This takes O(n^2 log^(d-2)(n)). A better algorithm is given by:
+   It takes O(k * n * log^(d-2)(n)), which seems slower than fast NDS (Deb et
+   al., 2022), which is O(d * n^2), but in practice it is an order of magnitude
+   faster.
+
+   A better algorithm is given by:
 
    M. T. Jensen. Reducing the run-time complexity of multiobjective EAs: The
    NSGA-II and other algorithms. IEEE Transactions on Evolutionary Computation,
