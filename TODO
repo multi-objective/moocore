@@ -26,6 +26,7 @@ Computation, pp. 465–472 (2012)]
  - [ ] Faster nondominated sorting:
     - Jensen improvement: [Fortin et al. 2013](https://dl.acm.org/doi/epdf/10.1145/2463372.2463454)
       Implemented as sortLogNondominated in [DEAP](https://github.com/DEAP/deap/blob/8a96fd3a75026f7b30e835f595a5199c75634ddf/deap/tools/emo.py#L240)
+      Better algorithm: Maxim Buzdalov and Anatoly Shalyto. 2014. A Provably Asymptotically Fast Version of the Generalized Jensen Algorithm for Non-Dominated Sorting. In Parallel Problem Solving from Nature – PPSN XIII. Number 8672 in Lecture Notes in Computer Science. Springer, 528–537
     - https://github.com/mbuzdalov/non-dominated-sorting
     - https://github.com/KernelA/nds-py
  <https://discourse.julialang.org/t/fast-non-dominated-sorting/24164/20>
@@ -35,6 +36,12 @@ Computation, pp. 465–472 (2012)]
 )
     - Jensen-style divide-and-conquer with small-size subroutines?
     - [GBOS: Generalized Best Order Sort algorithm for non-dominated sorting](https://doi.org/10.1016/j.swevo.2018.06.003)
+    - Ke Li, Kalyanmoy Deb, Qingfu Zhang, and Qiang Zhang. 2016. Efficient
+Nondomination Level Update Method for Steady-State Evolutionary Multi-
+objective Optimization. IEEE Transactions on Cybernetics (2016), 1–12.
+http://doi.org/10.1109/TCYB.2016.2621008
+    - Yakupov, I., & Buzdalov, M. (2017, July). [Improved incremental non-dominated sorting for steady-state evolutionary multiobjective optimization.](https://doi.org/10.1145/3071178.3071307)
+     - https://github.com/yakupov/YB18-inds-framework
 
  - Merging of Pareto sets:
   - [ ] [Efficient dominance filtering for unions and Minkowski sums of non-dominated sets, C&OR, 2024](https://doi.org/10.1016/j.cor.2023.106506)
