@@ -2346,7 +2346,8 @@ def whv_rect(
     total_whv_rect, whv_hype
 
     """
-    points = np_asarray_c_double(points)
+    # Always create a copy because the C code will modify it.
+    points = np_asarray_c_double(points, copy=True)
     nobj = points.shape[1]
     if nobj != 2:
         raise NotImplementedError("Only 2D points are currently supported")
@@ -2458,6 +2459,8 @@ def total_whv_rect(
     37.5
 
     """
+    # FIXME: This duplicates a lot of what is done in whv_rect() and
+    # hypervolume().  Call the low level functions that don't do preprocessing.
     points = np_asarray_c_double(points)
     nobj = points.shape[1]
     if nobj != 2:

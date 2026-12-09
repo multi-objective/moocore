@@ -15,6 +15,7 @@ Version 0.4.0
 - `pygmo <https://esa.github.io/pygmo2/>`_ is now included in the :ref:`bench-ndsort` and :ref:`bench-hv` benchmarks.
 - New unbounded nondominated archive :func:`~moocore.UnboundedArchive`.
 - New archiving benchmarks :ref:`benchmarks_archiving`.
+- :func:`~moocore.whv_rect` and :func:`~moocore.total_whv_rect` no longer modify the input arrays ``points`` and ``rectangles`` (:issue:`8`).
 
 
 Version 0.3.2 (11/07/2026)

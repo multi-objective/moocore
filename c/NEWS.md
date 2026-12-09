@@ -9,6 +9,7 @@
  * treap2d.h: New.
  * pareto.c, nondominated.c, hv3d_priv.h: Use Treap instead of AVL-tree.
  * avl_tiny.h: Delete.
+ * whv.c (rect_weighted_hv2d): Do not modify the input rectangles.
 
 
 ## 0.19.2
