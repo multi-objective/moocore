@@ -1,6 +1,8 @@
 #ifndef  LIBMOOCORE_CONFIG_H_
 # define LIBMOOCORE_CONFIG_H_
 
+#include <stddef.h> // size_t in public declarations
+
 #ifndef R_PACKAGE
 # if (defined(_WIN32) || defined(__CYGWIN__)) && !(defined(__MINGW__) || defined(__MINGW32__) || defined(__MINGW64__))
 #  ifndef MOOCORE_STATIC_LIB
