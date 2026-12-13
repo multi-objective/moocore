@@ -69,6 +69,19 @@ Most functions are implemented in headers such as `nondominated.h`. For other fu
 Functions exported by the library are marked with `MOOCORE_API`.
 
 
+C API reference
+===============
+
+Install [Doxygen](https://www.doxygen.nl/download.html) and build the reference from the repository root.
+
+```bash
+make -C c docs
+```
+
+Open `c/docs/html/index.html` to browse the C declarations marked `MOOCORE_API`.
+
+`make -C c shlibs` provides exact hypervolume and hypervolume contributions. For the approximation functions, compile `hvapprox.c`, `rng.c`, and `mt19937/mt19937.c` into your C program. Include `r2_exact.c` for the R2 indicator.
+
 Testsuite
 =========
 
