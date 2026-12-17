@@ -4,6 +4,7 @@ OUTPUT_DIRECTORY       = docs
 # Headers declaring the functions marked MOOCORE_API.
 INPUT                  = hv.h hvapprox.h r2_exact.h
 OPTIMIZE_OUTPUT_FOR_C  = YES
+JAVADOC_AUTOBRIEF      = YES
 EXTRACT_ALL            = YES
 MACRO_EXPANSION        = YES
 EXPAND_ONLY_PREDEF     = YES
