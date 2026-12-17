@@ -18,6 +18,7 @@ from bench import (
 )
 from botorch.utils.multi_objective.hypervolume import Hypervolume as botorch_HV
 from fast_pareto import hypervolume as fp_hv
+from front_cases import HYPERVOLUME_FRONTS, generate_front
 
 ## paretobench is 2x slower than botorch, so too slow for benchmarking.
 ## https://github.com/electronsandstuff/ParetoBench/issues/57
@@ -48,7 +49,7 @@ files = {
         "range": (200, 2000, 10),
     },
     "concave-cliff-3d": {
-        "generate": (2000, 3, "concave-cliff", 42),
+        "generate": HYPERVOLUME_FRONTS["concave-cliff-3d"],
         "range": (200, 2000, 10),
     },
     "DTLZLinearShape.4d": {
@@ -56,7 +57,7 @@ files = {
         "range": (100, 1200, 10),
     },
     "concave-cliff-4d": {
-        "generate": (1200, 4, "concave-cliff", 42),
+        "generate": HYPERVOLUME_FRONTS["concave-cliff-4d"],
         "range": (100, 1200, 10),
     },
     "DTLZLinearShape.5d": {
@@ -64,7 +65,7 @@ files = {
         "range": (10, 600, 10),
     },
     "concave-cliff-5d": {
-        "generate": (600, 5, "concave-cliff", 42),
+        "generate": HYPERVOLUME_FRONTS["concave-cliff-5d"],
         "range": (10, 600, 10),
     },
     "DTLZLinearShape.6d": {
@@ -72,7 +73,7 @@ files = {
         "range": (10, 500, 10),
     },
     "concave-cliff-6d": {
-        "generate": (500, 6, "concave-cliff", 42),
+        "generate": HYPERVOLUME_FRONTS["concave-cliff-6d"],
         "range": (10, 500, 10),
     },
 }
@@ -80,8 +81,7 @@ files = {
 
 def get_dataset(name):
     if "generate" in files[name]:
-        n, d, method, seed = files[name]["generate"]
-        return moocore.generate_ndset(n, d, method=method, seed=seed)
+        return generate_front(files[name]["generate"])
     return read_datasets_and_filter_dominated(files[name]["file"])
 
 

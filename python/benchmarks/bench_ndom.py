@@ -18,6 +18,11 @@ from desdeo.tools.non_dominated_sorting import (
     non_dominated as desdeo_is_nondominated,
 )
 from fast_pareto import is_pareto_front as fast_pareto_is_pf
+from front_cases import (
+    NONDOMINANCE_FRONTS,
+    generate_front,
+    nondominated_indices,
+)
 from optuna.study._multi_objective import _is_pareto_front as optuna_is_pf
 
 ## paretobench is always slower than botorch, too slower for benchmarking.
@@ -33,15 +38,15 @@ files = {
     "test2D-200k": {"file": "test2D-200k.inp.xz", "range": (1000, 50_000, 10)},
     "ran3d-40k": {"file": "ran.40000pts.3d.1.xz", "range": (1000, 40_000, 10)},
     "sphere-4d": {
-        "generate": (25_000, 4, "sphere", 42),
+        "generate": NONDOMINANCE_FRONTS["sphere-4d"],
         "range": (500, 25_000, 10),
     },
     "convex-4d": {
-        "generate": (25_000, 4, "convex-sphere", 42),
+        "generate": NONDOMINANCE_FRONTS["convex-4d"],
         "range": (500, 25_000, 10),
     },
     "sphere-5d": {
-        "generate": (20_000, 5, "sphere", 42),
+        "generate": NONDOMINANCE_FRONTS["sphere-5d"],
         "range": (100, 20_000, 10),
     },
     "rmnk-10d": {
@@ -57,8 +62,7 @@ def bool2pos(x):
 
 def get_dataset(name):
     if "generate" in files[name]:
-        n, d, method, seed = files[name]["generate"]
-        return moocore.generate_ndset(n, d, method=method, seed=seed)
+        return generate_front(files[name]["generate"])
     return moocore.get_dataset(files[name]["file"])[:, :-1]
 
 
@@ -76,9 +80,7 @@ for name in names:
     n = get_geomrange(len(x), *files[name]["range"])
 
     benchmarks = {
-        "moocore": lambda z: bool2pos(
-            moocore.is_nondominated(z, maximise=True, keep_weakly=True)
-        ),
+        "moocore": nondominated_indices,
         "botorch": lambda z: bool2pos(
             botorch_is_nondominated(z, deduplicate=False)
         ),

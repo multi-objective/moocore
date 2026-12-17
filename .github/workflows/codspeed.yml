@@ -34,4 +34,6 @@ jobs:
         uses: CodSpeedHQ/action@ca909ca8b60401c041f627a1d9117aa90dce9524 # v5.8.1
         with:
           mode: simulation
-          run: python -m pytest --codspeed python/benchmarks/bench_codspeed.py
+          run: >-
+            python -m pytest --import-mode=prepend --codspeed
+            python/benchmarks/bench_codspeed.py
