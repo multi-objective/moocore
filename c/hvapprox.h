@@ -13,21 +13,20 @@
 // C++ needs to know that types and declarations are C, not C++.
 BEGIN_C_DECLS
 
-/** @brief Estimate hypervolume using random directions generated from a normal distribution.
- * @param data Contiguous rows of objective values.
- * @param npoints Number of input points.
- * @param nobjs Number of objectives per point.
- * @param ref Reference point with nobjs coordinates.
- * @param maximise Array of nobjs flags, true for each maximized objective.
- * @param nsamples Number of sampled directions.
- * @param random_seed Seed for the random generator.
- * @return Estimated dominated hypervolume.
+/**
+ * Estimate dominated hypervolume using normally distributed random directions.
+ *
+ * `data` holds `npoints` contiguous rows of `nobjs` objective values. `ref` is the
+ * reference point with `nobjs` coordinates. `maximise` holds one flag per
+ * objective, with `true` for each maximized objective. The function samples
+ * `nsamples` directions using `random_seed`.
  */
 MOOCORE_API double hv_approx_normal(
     const double * restrict data, size_t npoints, dimension_t nobjs,
     const double * restrict ref, const boolvec * restrict maximise,
     uint_fast32_t nsamples, uint32_t random_seed);
-/** @brief Estimate hypervolume using Hua–Wang low-discrepancy directions.
+/**
+   Estimate hypervolume using Hua–Wang low-discrepancy directions.
 
    Jingda Deng, Qingfu Zhang (2019). "Approximating Hypervolume and Hypervolume
    Contributions Using Polar Coordinate". IEEE Transactions on Evolutionary
@@ -38,7 +37,8 @@ MOOCORE_API double hv_approx_hua_wang(
     const double * restrict data, size_t npoints, dimension_t nobjs,
     const double * restrict ref, const boolvec * restrict maximise,
     uint_fast32_t nsamples);
-/** @brief Estimate hypervolume using Rphi+ low-discrepancy directions.
+/**
+   Estimate hypervolume using Rphi+ low-discrepancy directions.
 
    Manuel López-Ibáñez (2026). "Approximating the Hypervolume Indicator using
    Fast Quasi-Random Low-Discrepancy Sequences".  Proceeding of the Genetic and
