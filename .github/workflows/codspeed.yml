@@ -1,0 +1,37 @@
+name: CodSpeed
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/codspeed.yml'
+      - 'c/**'
+      - 'python/**'
+  pull_request:
+    paths:
+      - '.github/workflows/codspeed.yml'
+      - 'c/**'
+      - 'python/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmarks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Install moocore and the benchmark plugin
+        run: python -m pip install ./python pytest-codspeed
+      - name: Run benchmarks
+        uses: CodSpeedHQ/action@ca909ca8b60401c041f627a1d9117aa90dce9524 # v5.8.1
+        with:
+          mode: simulation
+          run: python -m pytest --codspeed python/benchmarks/bench_codspeed.py
