@@ -72,6 +72,8 @@ Functions exported by the library are marked with `MOOCORE_API`.
 C API reference
 ===============
 
+The [C API reference](https://multi-objective.github.io/moocore/c/) documents the exported declarations.
+
 Install [Doxygen](https://www.doxygen.nl/download.html) and build the reference from the repository root.
 
 ```bash
