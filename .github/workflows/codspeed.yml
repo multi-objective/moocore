@@ -35,5 +35,5 @@ jobs:
         with:
           mode: simulation
           run: >-
-            python -m pytest --import-mode=prepend --codspeed
-            python/benchmarks/bench_codspeed.py
+            python -m pytest --codspeed -o 'python_files=bench_*.py'
+            python/codspeed
