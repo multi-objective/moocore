@@ -16,6 +16,7 @@ Version 0.4.0
 - New unbounded nondominated archive :func:`~moocore.UnboundedArchive`.
 - New archiving benchmarks :ref:`benchmarks_archiving`.
 - :func:`~moocore.whv_rect` and :func:`~moocore.total_whv_rect` no longer modify the input arrays ``points`` and ``rectangles`` (:issue:`8`).
+- New unbounded nondominated sorted archive, :func:`~moocore.NDSortedArchive`.
 
 
 Version 0.3.2 (11/07/2026)
