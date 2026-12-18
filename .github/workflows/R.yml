@@ -78,6 +78,10 @@ jobs:
           needs: check
           working-directory: r
 
+      - name: Install checkbashisms
+        if: runner.os == 'macOS'
+        run: brew install checkbashisms
+
       - name: Check (NOT CRAN)
         env:
           NOT_CRAN: true
