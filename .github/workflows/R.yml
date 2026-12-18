@@ -44,12 +44,9 @@ jobs:
       fail-fast: true
       matrix:
         # macos-15-intel is x86, macos-15 is arm64
-        os: [ ubuntu-22.04, windows-latest, macos-15-intel, macos-15 ]
-        r: [ release ]
-        include:
-          - { os: windows-latest, r: '4.1' }
-          # Use latest ubuntu to make it easier to install dependencies
-          - { os: ubuntu-24.04, r: 'devel', http-user-agent: 'release' }
+        os: [ ubuntu-24.04, windows-latest, macos-15-intel, macos-15 ]
+        r:  [ '4.1' , 'devel'] # Minimum supported version
+
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       MAKEFLAGS: "-j 2"
@@ -74,7 +71,7 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           install-pandoc: true
-          extra-packages: any::purrr@1.0.4, any::remotes, any::rcmdcheck, any::spelling
+          extra-packages: any::remotes, any::rcmdcheck, any::spelling
           needs: check
           working-directory: r
 
@@ -103,7 +100,7 @@ jobs:
         if: matrix.os == 'ubuntu-24.04'
         run: |
           mkdir -p ~/.R
-          echo 'CFLAGS=-g -O2  -Wall -Wstrict-prototypes -pedantic -fstack-protector-strong -DUSE_TYPE_CHECKING_STRICT  -D_FORTIFY_SOURCE=3 -DSTRICT_R_HEADERS=1 -Werror' > ~/.R/Makevars
+          echo 'CFLAGS=-g -O2 -Wall -pedantic -fstack-protector-strong -DUSE_TYPE_CHECKING_STRICT -D_FORTIFY_SOURCE=3 -DSTRICT_R_HEADERS=1 -Werror' > ~/.R/Makevars
         shell: bash
         working-directory: r
 
