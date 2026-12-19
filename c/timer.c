@@ -3,6 +3,12 @@
  Global timer functions.
 
 *************************************************************************/
+
+// Expose POSIX clocks in strict C mode, including older BSD headers.
+#if !defined(_POSIX_C_SOURCE) && (!defined(_WIN32) || defined(__CYGWIN__))
+#define _POSIX_C_SOURCE 200112L
+#endif
+
 #include "config.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -12,89 +18,24 @@
 #if DEBUG >= 1
 #include <stdio.h>
 #endif
-#include <sys/time.h> /* for struct timeval */
-#ifndef WIN32
-#include <sys/resource.h> /* for getrusage */
-#else
-/*
-  getrusage
-  Implementation according to:
-  The Open Group Base Specifications Issue 6
-  IEEE Std 1003.1, 2004 Edition
 
-  THIS SOFTWARE IS NOT COPYRIGHTED
-
-  This source code is offered for use in the public domain. You may
-  use, modify or distribute it freely.
-
-  This code is distributed in the hope that it will be useful but
-  WITHOUT ANY WARRANTY. ALL WARRANTIES, EXPRESS OR IMPLIED ARE HEREBY
-  DISCLAIMED. This includes but is not limited to warranties of
-  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-
-  Contributed by:
-  Ramiro Polla <ramiro@lisha.ufsc.br>
-
-  Modified by:
-
-  Manuel Lopez-Ibanez <manuel.lopez-ibanez@manchester.ac.uk>
-    * Remove dependency with <sys/resources.h>
-
-**************************************************************************/
-/*
- * resource.h
- * This file has no copyright assigned and is placed in the Public Domain.
- * This file is a part of the mingw-runtime package.
- * No warranty is given; refer to the file DISCLAIMER within the package.
- *
- * Based on:
- * http://www.opengroup.org/onlinepubs/000095399/basedefs/sys/resource.h.html
- */
-#define RUSAGE_SELF     (1<<0)
-#define RUSAGE_CHILDREN (1<<1)
-
-struct rusage {
-    struct timeval ru_utime;	/* user time used */
-    struct timeval ru_stime;	/* system time used */
-};
-
-/* Include only the minimum from windows.h */
+#if defined(_WIN32) && !defined(WIN32_LEAN_AND_MEAN)
+// Include only the minimum from windows.h
 #define WIN32_LEAN_AND_MEAN
-#include <stdint.h>
+#endif
+
+#if !defined(_WIN32) || defined(__CYGWIN__)
+#include <time.h> // for clock_gettime and CLOCK_MONOTONIC
+#include <sys/resource.h> // for getrusage
+#else
 #include <windows.h>
 
-static void
-FILETIME_to_timeval (struct timeval *tv, FILETIME *ft)
+static double qp_frequency = 0;
+
+static inline uint64_t
+FILETIME_to_ticks(FILETIME ft)
 {
-    int64_t fulltime = ((((int64_t) ft->dwHighDateTime) << 32)
-                        | ((int64_t) ft->dwLowDateTime));
-    fulltime /= 10LL; /* 100-ns -> us */
-    tv->tv_sec  = (__typeof__(tv->tv_sec)) fulltime / 1000000L;
-    tv->tv_usec = (__typeof__(tv->tv_sec)) fulltime % 1000000L;
-}
-
-static int __cdecl
-getrusage(int who, struct rusage *r_usage)
-{
-    if (!r_usage) {
-        // errno = EFAULT;
-        return -1;
-    }
-
-    if (who != RUSAGE_SELF) {
-        // errno = EINVAL;
-        return -1;
-    }
-
-    FILETIME starttime, exittime, kerneltime, usertime;
-    if (GetProcessTimes (GetCurrentProcess(),
-                         &starttime, &exittime,
-                         &kerneltime, &usertime) == 0) {
-        return -1;
-    }
-    FILETIME_to_timeval(&r_usage->ru_stime, &kerneltime);
-    FILETIME_to_timeval(&r_usage->ru_utime, &usertime);
-    return 0;
+    return ((uint64_t)ft.dwHighDateTime << 32) | (uint64_t)ft.dwLowDateTime;
 }
 #endif
 
@@ -102,47 +43,59 @@ getrusage(int who, struct rusage *r_usage)
 #include "maxminclamp.h"
 
 static inline double
-TIMER_CPUTIME(struct rusage res)
+get_wall_time(void)
 {
-    // Convert everything to microseconds.
-    int64_t total_usec = ((int64_t)res.ru_utime.tv_sec + (int64_t)res.ru_stime.tv_sec) * 1000000
-        + (int64_t)res.ru_utime.tv_usec + (int64_t)res.ru_stime.tv_usec;
-    // Convert total microseconds to seconds as double
-    return (double)total_usec / 1e6;
+#if defined(_WIN32) && !defined(__CYGWIN__)
+    LARGE_INTEGER counter, frequency;
+    if (qp_frequency == 0 && QueryPerformanceFrequency(&frequency))
+        qp_frequency = (double)frequency.QuadPart;
+    if (likely(qp_frequency > 0 && QueryPerformanceCounter(&counter)))
+        return (double)counter.QuadPart / qp_frequency;
+#else
+    struct timespec tp;
+    if (likely(clock_gettime(CLOCK_MONOTONIC, &tp) == 0))
+        return (double)tp.tv_sec + (double)tp.tv_nsec / 1e9;
+#endif
+    return HUGE_VAL;
 }
 
 static inline double
-TIMER_WALLTIME(struct timeval tp)
+get_virtual_time(void)
 {
-    // Convert everything to microseconds.
-    int64_t total_usec = (int64_t)tp.tv_sec * 1000000 + (int64_t)tp.tv_usec;
-    // Convert total microseconds to seconds as double
-    return (double)total_usec / 1e6;
+#if defined(_WIN32) && !defined(__CYGWIN__)
+    FILETIME starttime, exittime, kerneltime, usertime;
+    if (likely(GetProcessTimes(
+                   GetCurrentProcess(),
+                   &starttime, &exittime, &kerneltime, &usertime) != 0)) {
+        uint64_t total_ticks = FILETIME_to_ticks(kerneltime) + FILETIME_to_ticks(usertime);
+        return (double)total_ticks / 1e7; // 100-ns units -> seconds
+    }
+#else
+#if defined(__linux__) && defined(CLOCK_PROCESS_CPUTIME_ID)
+    struct timespec tp;
+    if (likely(clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &tp) == 0))
+        return (double)tp.tv_sec + (double)tp.tv_nsec / 1e9;
+#endif
+    struct rusage res;
+    if (likely(getrusage(RUSAGE_SELF, &res) == 0)) {
+        // Convert everything to microseconds.
+        int64_t total_usec = ((int64_t)res.ru_utime.tv_sec + (int64_t)res.ru_stime.tv_sec) * 1000000
+            + (int64_t)res.ru_utime.tv_usec + (int64_t)res.ru_stime.tv_usec;
+        // Convert total microseconds to seconds as double
+        return (double)total_usec / 1e6;
+    }
+#endif
+    return HUGE_VAL;
+}
+
+static inline double
+get_time(TIMER_TYPE type)
+{
+    return (type == REAL_TIME) ? get_wall_time() : get_virtual_time();
 }
 
 static double virtual_time, real_time;
 static double stop_virtual_time, stop_real_time;
-
-static double get_wall_time(void)
-{
-    struct timeval tp;
-    gettimeofday(&tp, NULL);
-    return TIMER_WALLTIME(tp);
-}
-
-static double get_virtual_time(void)
-{
-    struct rusage res;
-    if (getrusage(RUSAGE_SELF, &res) == 0)
-        return TIMER_CPUTIME(res);
-    assert(false);
-    return HUGE_VAL;
-}
-
-static double get_time(TIMER_TYPE type)
-{
-    return (type == REAL_TIME) ? get_wall_time() : get_virtual_time();
-}
 
 /*
  *  The virtual time of day and the real time of day are calculated and

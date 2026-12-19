@@ -5,6 +5,8 @@ This example benchmarks the hypervolume implementation in ``moocore`` against ot
 
 """
 
+import itertools
+
 import matplotlib.pyplot as plt
 import numpy as np
 from bench import Bench, check_array_equal, get_geomrange
@@ -19,38 +21,53 @@ import moocore
 ## It cannot be installed: https://github.com/esa/pygmo2/issues/152
 # from pygmo import pareto_dominance as pg_pareto_dominance
 
-files = {
-    # range are the (start, stop, num) parameters for np.geomspace()
-    "ran-2d": {"generate": (20_000, 2), "range": (100, 20_000, 10)},
-    "ran-3d": {"generate": (20_000, 3), "range": (100, 20_000, 10)},
-    "ran-4d": {"generate": (20_000, 4), "range": (100, 20_000, 10)},
-    "ran-5d": {"generate": (20_000, 5), "range": (100, 20_000, 10)},
-    "ran-9d": {"generate": (10_000, 9), "range": (10, 10_000, 10)},
-    "ran-10d": {"generate": (10_000, 10), "range": (10, 10_000, 10)},
+datasets = {
+    "hypercube-uniform": lambda max_size, n_obj, rng: moocore.generate_sequence(
+        max_size, n_obj, method="cube", seed=rng
+    ),
+    "each-dominates-next": lambda max_size, n_obj, rng: (
+        moocore.generate_sequence(
+            max_size, n_obj, method="each-dominates-next", seed=rng
+        )
+    ),
+    ## This one is too slow
+    # "each-dominates-previous": lambda max_size, n_obj, rng: (
+    #     moocore.generate_sequence(
+    #         max_size, n_obj, method="each-dominates-previous", seed=rng
+    #     )
+    # ),
+    "within-concave-sphere": lambda max_size, n_obj, rng: (
+        moocore.generate_sequence(
+            max_size, n_obj, method="sphere", r_min=0.5, seed=rng
+        )
+    ),
+    "glas2017,c=1": lambda max_size, n_obj, rng: moocore.generate_sequence(
+        max_size, n_obj, method="glas2017", c_value=1, seed=rng
+    ),
+}
+# ranges are the (start, stop, num) parameters for np.geomspace()
+ranges = {
+    2: (10, 10_000, 10),
+    3: (10, 10_000, 10),
+    4: (10, 10_000, 10),
+    10: (10, 10_000, 10),
 }
 
 rng = np.random.default_rng(42)
-
-
-def get_dataset(name):
-    n, d = files[name]["generate"]
-    x = rng.random(size=(n, d))
-    while len(np.unique(x, axis=0)) < len(x):
-        x = rng.random(size=(n, d))
-    return x
-
 
 title = "pareto_rank()"
 file_prefix = "ndsort"
 
 print(f"# Running benchmark: {title}")
-names = files.keys()
-for name in names:
-    x = get_dataset(name)
-    n = get_geomrange(len(x), *files[name]["range"])
+names = datasets.keys()
+n_objs = list(ranges)
+for n_obj, name in itertools.product(n_objs, names):
+    max_size = ranges[n_obj][1]
+    x = datasets[name](max_size, n_obj, rng)
+    n = get_geomrange(len(x), *ranges[n_obj])
 
     bench = Bench(
-        name=name,
+        name=f"{name}-{n_obj}d",
         n=n,
         bench={
             "moocore": lambda z: moocore.pareto_rank(z),

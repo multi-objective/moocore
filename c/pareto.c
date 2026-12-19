@@ -4,102 +4,7 @@
 #include "io.h"
 #endif
 
-#include "treap2d_fixed_size.h"
-
-/**
-   Nondominated sorting in 3D in O(k * n log n), where k is the number of fronts.
-
-   Uses the same algorithm as find_nondominated_set_3d_impl().
-*/
-
-static void
-pareto_rank_3d(int * restrict rank, const double * restrict points, size_t size)
-{
-    ASSUME(size >= 2);
-    memset(rank, 0, sizeof(*rank) * size);
-
-    const size_t orig_size = size;
-    const bool keep_weakly = true;
-    const double ** p = generate_row_pointers_asc_rev_3d(points, size);
-
-    Treap2D * tree = treap2d_new(size);
-    assert(tree != NULL);
-    int front = 0;
-
-    while (true) {
-        ASSUME(size >= 2);
-        const double * restrict pk = p[0];
-        treap2d_init_with_single_node(tree, pk[0], pk[1]);
-
-        // In this context, size means "no dominated solution found".
-        size_t n_nondom = size, j = 1;
-        const double * last_dom = NULL;
-        do {
-            const double * restrict pj = p[j];
-            bool dominated;
-            if (pk[0] > pj[0] || pk[1] > pj[1]) {
-                TreapNode *pred = treap2d_find_le(tree, pj[0]);
-                dominated = (pred != NULL && treap2d_node_get_y(pred) <= pj[1]);
-                if (!dominated)
-                    treap2d_insert(tree, pj[0], pj[1]);
-            } else {
-                // Handle duplicates and points that are dominated by the immediate
-                // previous one.
-                const bool k_eq_j = (pk[0] == pj[0]) & (pk[1] == pj[1]) & (pk[2] == pj[2]);
-                dominated = !keep_weakly;
-                if (dominated) { // We don't keep duplicates;
-                    if (unlikely(k_eq_j) && pj < pk) // Only the first duplicated point is kept.
-                        SWAP(pk, pj);
-                } else { // or it is not a duplicate, so it is non-weakly dominated;
-                    dominated = !k_eq_j
-                        // or pk was dominated, then this one is also dominated.
-                        || last_dom == pk;
-                }
-            }
-            if (dominated) { // pj is dominated by a point in the tree or by prev.
-                /* Map the order in p[], which is sorted, to the original order in
-                   points. */
-                size_t pos_last_dom = row_index_from_ptr(points, pj, 3);
-                assert(rank[pos_last_dom] == front);
-                rank[pos_last_dom] = front + 1;
-                last_dom = pj;
-                n_nondom--;
-            } else {
-                pk = pj;
-            }
-            j++;
-        } while (j < size);
-
-        for (size_t k = 0; k < orig_size; k++)
-            DEBUG2_PRINT("rank[%zu] = %d\n", k, rank[k]);
-
-        // If everything is nondominated or there is only one dominated point,
-        // we can stop.
-        size -= n_nondom;
-        if (size <= 1) {
-            treap2d_free(tree);
-            free(p);
-            return;
-        }
-
-        assert(rank[row_index_from_ptr(points, p[0], 3)] == front);
-        size_t k = 0, n = 0;
-        assert(k < size);
-        do {
-            do {
-                n++;
-            } while (rank[row_index_from_ptr(points, p[n], 3)] == front);
-            p[k] = p[n];
-            k++;
-        } while (k < size);
-
-        for (size_t k = 0; k < size; k++)
-            DEBUG2_PRINT("p[%zu] = %.16g %.16g %.16g\n",
-                         k, p[k][0], p[k][1], p[k][2]);
-
-        front++;
-    }
-}
+#include "pareto_rank3d.h"
 
 /*
    Nondominated sorting in 2D in O(n log n) from:
@@ -154,7 +59,7 @@ pareto_rank_2d(int * restrict rank, const double * restrict points, size_t size)
     for (size_t k = 1; k < size; k++) {
         const double * restrict pk = p[k];
         // Duplicated points are kept in the same front.
-        if (pk[0] == p[k-1][0] && pk[1] == p[k-1][1]) {
+        if (unlikely(pk[0] == p[k-1][0] && pk[1] == p[k-1][1])) {
             rank[row_index_from_ptr(points, pk, dim)] = last_rank;
             continue;
         }
@@ -243,7 +148,11 @@ pareto_rank_2d(int * restrict rank, const double * restrict points, size_t size)
 /**
    Brute-force but using find_nondominated_set_kung().
 
-   This takes O(n^2 log^(d-2)(n)). A better algorithm is given by:
+   It takes O(k * n * log^(d-2)(n)), which seems slower than fast NDS (Deb et
+   al., 2022), which is O(d * n^2), but in practice it is an order of magnitude
+   faster.
+
+   A better algorithm is given by:
 
    M. T. Jensen. Reducing the run-time complexity of multiobjective EAs: The
    NSGA-II and other algorithms. IEEE Transactions on Evolutionary Computation,
@@ -336,6 +245,8 @@ pareto_rank_kung(int * restrict rank,
    M. T. Jensen. Reducing the run-time complexity of multiobjective EAs: The
    NSGA-II and other algorithms. IEEE Transactions on Evolutionary Computation,
    7(5):503–515, 2003.
+
+   FIXME: This may be buggy.
 */
 _attr_maybe_unused
 static inline void
@@ -534,23 +445,20 @@ void
 pareto_rank(int * restrict rank,
             const double * restrict points, size_t size, dimension_t dim)
 {
-    if (unlikely(size == 0))
-        return;
-    if (unlikely(size == 1)) {
+    if (likely(size >= 2)) {
+        if (likely(dim > 3)) {
+            pareto_rank_kung(rank, points, size, dim);
+        } else if (dim == 3) {
+            pareto_rank_3d(rank, points, size);
+        } else if (dim == 2) {
+            pareto_rank_2d(rank, points, size);
+        } else {
+            // FIXME: Handle dim=1 like python does.
+            // FIXME: How to handle dim=0? Python returns a vector of zeros.
+            return;
+        }
+        DEBUG1(check_pareto_rank(rank, points, size, dim));
+    } else if (unlikely(size == 1)) {
         rank[0] = 0;
-        return;
     }
-
-    if (likely(dim > 3)) {
-        pareto_rank_kung(rank, points, size, dim);
-    } else if (dim == 3) {
-        pareto_rank_3d(rank, points, size);
-    } else if (dim == 2) {
-        pareto_rank_2d(rank, points, size);
-    } else {
-        // FIXME: Handle dim=1 like python does.
-        // FIXME: How to handle dim=0? Python returns a vector of zeros.
-        return;
-    }
-    DEBUG1(check_pareto_rank(rank, points, size, dim));
 }

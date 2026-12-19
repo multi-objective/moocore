@@ -9,6 +9,8 @@
  * treap2d.h: New.
  * pareto.c, nondominated.c, hv3d_priv.h: Use Treap instead of AVL-tree.
  * avl_tiny.h: Delete.
+ * whv.c (rect_weighted_hv2d): Do not modify the input rectangles.
+ * pareto_rank3d.h: New O(n log n log k) algorithm.
  * common.h (moocore_malloc): Stop with an error if the requested size
    overflows `size_t` using `ckd_mul()` (#11).
    (moocore_calloc, moocore_realloc, moocore_malloc_flex, MOOCORE_MALLOC_SIZE,

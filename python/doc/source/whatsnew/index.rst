@@ -15,6 +15,8 @@ Version 0.4.0
 - `pygmo <https://esa.github.io/pygmo2/>`_ is now included in the :ref:`bench-ndsort` and :ref:`bench-hv` benchmarks.
 - New unbounded nondominated archive :func:`~moocore.UnboundedArchive`.
 - New archiving benchmarks :ref:`benchmarks_archiving`.
+- :func:`~moocore.whv_rect` and :func:`~moocore.total_whv_rect` no longer modify the input arrays ``points`` and ``rectangles`` (:issue:`8`).
+- :func:`~moocore.pareto_rank` now uses a :math:`O(n\log n\log k)` algorithm for 3D input instead of the naive :math:`O(k\cdot n\log n)`.
 - A failed memory allocation in the C code now exits with an error message
   instead of crashing with a segmentation fault (:issue:`11`).
 

@@ -60,10 +60,10 @@ points are mutually nondominated, there is only one front (\eqn{k = 1}). If
 each front contains one point, then \eqn{k = n = |X|}.
 
 With \eqn{m=2}, i.e., \code{ncol(data)=2}, the code uses the best-known \eqn{O(n
-\log n)} algorithm by \citet{Jen03}.  When \eqn{m \geq 3}, it uses the naive
-algorithm that identifies one \emph{front} at a time, which requires
-\eqn{O(n^2\log n)} for \eqn{m=3}, and \eqn{O(n^2 \log^{m-2} n)} for \eqn{m
-\geq 4}.
+\log n)} algorithm by \citet{Jen03}.  With \eqn{m=3}, it uses the
+single-sweep staircase \eqn{O(n\log n\log k)} algorithm by
+\citet{BucGoo2004maxima}.  With \eqn{m\geq 4}, it uses the naive \eqn{O(k n
+\log^{m-2} n)} algorithm that identifies one front at a time.
 }
 \references{
 \insertAllCited{}

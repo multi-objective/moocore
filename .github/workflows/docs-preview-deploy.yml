@@ -1,11 +1,11 @@
 name: Deploy docs preview
 
 # Runs from the default branch with a write token. It only handles the static
-# artifact built by the unprivileged Python/R workflows and never checks out
+# artifact built by the unprivileged C, Python, and R workflows and never checks out
 # or executes PR code.
 on:
   workflow_run:
-    workflows: [Python, R]
+    workflows: [C, Python, R]
     types: [completed]
 
 permissions: {}
@@ -36,6 +36,7 @@ jobs:
         id: docs
         run: |
           case "${WORKFLOW}" in
+            C)      echo "sub=c" >> "$GITHUB_OUTPUT" ;;
             Python) echo "sub=python" >> "$GITHUB_OUTPUT" ;;
             R)      echo "sub=r" >> "$GITHUB_OUTPUT" ;;
             *) exit 1 ;;

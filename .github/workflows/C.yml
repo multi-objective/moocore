@@ -65,6 +65,7 @@ jobs:
 
       - name: Functional tests
         run: |
+          ./bin/archiver --help
           ./bin/dominatedsets --help
           ./bin/eaf --help
           ./bin/epsilon --help
@@ -126,6 +127,7 @@ jobs:
 
       - name: Functional tests
         run: |
+          ./bin/archiver --help
           ./bin/dominatedsets --help
           ./bin/eaf --help
           ./bin/epsilon --help

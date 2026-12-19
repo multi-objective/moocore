@@ -263,7 +263,7 @@ jobs:
 
         # The configuration of cibuildwheel can be found in pyproject.toml
       - name: Build wheels
-        uses: pypa/cibuildwheel@v4.3.1
+        uses: pypa/cibuildwheel@v4.3.5
         with:
           package-dir: python
           output-dir: wheelhouse
@@ -273,7 +273,7 @@ jobs:
 
       - uses: actions/upload-artifact@v6
         with:
-          name: moocore-wheels-${{ matrix.os }}-${{ strategy.job-index }}
+          name: moocore-wheels-${{ matrix.os }}
           path: wheelhouse/*.whl
 
   upload_pypi:

@@ -1,7 +1,7 @@
 ci:
   # roxygenize produces renv errors. ty needs network access while running,
   # which is unavailable in pre-commit.ci; it runs in GitHub Actions instead.
-  skip: [roxygenize, ty]
+  skip: [ty]
   autofix_prs: true
   autofix_commit_msg: |
         [pre-commit.ci] auto fixes from pre-commit.com hooks
@@ -57,7 +57,7 @@ repos:
     rev: v0.0.108
     hooks:
       - id: ty
-        args: [--project=python, --isolated]
+        args: [--project=python, --isolated, --no-python-downloads]
         always_run: false
 
   - repo: https://github.com/sphinx-contrib/sphinx-lint
@@ -84,10 +84,11 @@ repos:
       - id: lintr
         files: '^r/.*\.[rR]$'
         exclude: '(^r/tests/testthat/test-doctest-|renv/activate\.R$)'
-      - id: roxygenize
-        args: [--root=r]
-        files: '^r/(R|man)/'
-        additional_dependencies:
-          - Rdpack
-          - doctest
-          - matrixStats
+      ## roxygenize hook is too glitchy. Try again in a few years.
+      # - id: roxygenize
+      #   args: [--root=r]
+      #   files: '^r/(R|man)/'
+      #   additional_dependencies:
+      #     - Rdpack
+      #     - doctest
+      #     - matrixStats
