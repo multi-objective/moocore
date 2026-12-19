@@ -1677,10 +1677,11 @@ def pareto_rank(
     each front contains one point, then :math:`k=|X| - 1`.
 
     With :math:`m=2`, the code uses the best-known :math:`O(n \log n)`
-    algorithm by :footcite:t:`Jen03`, where :math:`n=|X|`.  When :math:`m \geq
-    3`, it uses the naive algorithm that identifies one `front` at a time,
-    which requires :math:`O(n^2\log n)` for :math:`m=3`, and :math:`O(n^2
-    \log^{m-2} n)` for :math:`m \geq 4`.
+    algorithm by :footcite:t:`Jen03`, where :math:`n=|X|`.  With :math:`m=3`,
+    it uses the single-sweep staircase :math:`O(n\log n\log k)` algorithm by
+    :footcite:`BucGoo2004maxima`.  With :math:`m \geq 4`, it uses the naive
+    :math:`O(k n \log^{m-2} n)` algorithm that identifies one `front` at a
+    time.
 
 
     References

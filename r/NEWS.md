@@ -2,6 +2,7 @@
 
  * `is_nondominated` is up to 10x faster in some inputs thanks to a customized radixsort implementation.
  * New shapes `"concave-cliff"` and `"convex-cliff"` added to `generate_ndset()`.
+ * `pareto_rank` now uses a $O(n\log n\log k)$ algorithm for 3D input instead of the naive $O(k\cdot n\log n)$.
 
 
 # moocore 0.3.2

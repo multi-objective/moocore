@@ -10,6 +10,7 @@
  * pareto.c, nondominated.c, hv3d_priv.h: Use Treap instead of AVL-tree.
  * avl_tiny.h: Delete.
  * whv.c (rect_weighted_hv2d): Do not modify the input rectangles.
+ * pareto_rank3d.h: New O(n log n log k) algorithm.
 
 
 ## 0.19.2

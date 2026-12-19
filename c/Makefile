@@ -110,6 +110,7 @@ HDRS =  avl.h                                                                \
         mt19937/mt19937.h                                                    \
         nondominated.h                                                       \
         nondominated_kung.h                                                  \
+        pareto_rank3d.h                                                      \
 	pow_int.h                                                            \
         rng.h                                                                \
         sort.h                                                               \
@@ -233,7 +234,7 @@ main-nondominated.o : cmdline.h io.h nondominated.h nondominated_kung.h
 ndsort.o: cmdline.h io.h nondominated.h hv.h
 nondominated.h: nondominated_kung.h
 nondominated.o: nondominated.h nondominated_kung.h treap2d_fixed_size.h
-pareto.o: nondominated.h treap2d_fixed_size.h
+pareto.o: pareto_rank3d.h nondominated.h treap2d_fixed_size.h
 rng.o: rng.h mt19937/mt19937.h ziggurat_constants.h
 timer.o: timer.h
 treap2d_fixed_size.o: treap2d_fixed_size.h
