@@ -1,0 +1,18 @@
+﻿.. raw:: html
+
+   <div class="prename">moocore.</div>
+   <div class="empty"></div>
+
+BaseNDSForest
+=============
+
+.. currentmodule:: moocore
+
+.. autoclass:: BaseNDSForest
+   :members:
+   :inherited-members:
+   :special-members: __call__, __len__, __iter__
+
+.. minigallery:: moocore.BaseNDSForest moocore.BaseNDSForest.__init__ moocore.BaseNDSForest.add moocore.BaseNDSForest.add_many moocore.BaseNDSForest.front_dominated_by moocore.BaseNDSForest.front_dominates moocore.BaseNDSForest.front_total_size moocore.BaseNDSForest.front_unique_size moocore.BaseNDSForest.fronts_total_sizes moocore.BaseNDSForest.fronts_unique_sizes moocore.BaseNDSForest.get_contents moocore.BaseNDSForest.get_timings moocore.BaseNDSForest.get_unique_vectors moocore.BaseNDSForest.get_x_values moocore.BaseNDSForest.has_x_values moocore.BaseNDSForest.index 
+   :add-heading: Gallery examples
+   :heading-level: -
