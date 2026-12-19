@@ -794,7 +794,17 @@ def test_whv_hype_errors():
 
 
 def test_hypervolume_memory_error(monkeypatch):
-    monkeypatch.setattr(moocore._moocore.lib, "fpli_hv", lambda *args: -1.0)
+    lib = moocore._moocore.lib
+
+    class FailingLib:
+        def __getattr__(self, name):
+            return getattr(lib, name)
+
+        @staticmethod
+        def fpli_hv(*args):
+            return -1.0
+
+    monkeypatch.setattr(moocore._moocore, "lib", FailingLib())
     with pytest.raises(MemoryError, match="memory allocation failed"):
         moocore.hypervolume([[1.0, 1.0]], ref=[2.0, 2.0])
 
