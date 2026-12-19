@@ -5,74 +5,63 @@ import pytest
 
 import moocore
 
-# Synthetic datasets from python/benchmarks/bench_archive_unbounded.py.
 DATASETS = {
     "hypercube-uniform": lambda size, dim, rng: moocore.generate_sequence(
         size, dim, method="cube", seed=rng
     ),
-    "hypercube-uniform-rep4": lambda size, dim, rng: moocore.generate_sequence(
-        size // 4, dim, method="cube", seed=rng, n_rep=size
-    ),
-    "hypercube-ndsort=1": lambda size, dim, rng: moocore.generate_sequence(
-        size, dim, method="cube", ndsort=1, seed=rng
-    ),
-    "hypercube-ndsort=-1": lambda size, dim, rng: moocore.generate_sequence(
-        size, dim, method="cube", ndsort=-1, seed=rng
-    ),
     "within-concave-sphere": lambda size, dim, rng: moocore.generate_sequence(
         size, dim, method="sphere", r_min=0.5, seed=rng
-    ),
-    "inverted-simplex": lambda size, dim, rng: moocore.generate_ndset(
-        size, dim, method="inverted-simplex", seed=rng
     ),
     "glas2017,c=0.5": lambda size, dim, rng: moocore.generate_sequence(
         size, dim, method="glas2017", c_value=0.5, seed=rng
     ),
-    "glas2017,c=2.0": lambda size, dim, rng: moocore.generate_sequence(
-        size, dim, method="glas2017", c_value=2.0, seed=rng
-    ),
-    "convex-cliff": lambda size, dim, rng: moocore.generate_ndset(
-        size, dim, method="convex-cliff", seed=rng
-    ),
-    "concave-cliff": lambda size, dim, rng: moocore.generate_ndset(
-        size, dim, method="concave-cliff", seed=rng
-    ),
 }
-DATASET_SIZES = {2: 2**18, 3: 2**16, 4: 2**12}
+DIMS = [2, 3, 5]
+# Number of points is 2**i.
+EXPONENTS = [4, 8, 12, 16]
+
+
+def _points(name, dim, exponent):
+    rng = np.random.default_rng(42)
+    return DATASETS[name](2**exponent, dim, rng)
 
 
 @pytest.fixture(
-    scope="module",
     params=[
-        pytest.param((name, dim), id=f"{name}-{dim}d")
-        for dim in DATASET_SIZES
+        pytest.param((name, dim, i), id=f"{name}-{dim}d-2^{i}")
         for name in DATASETS
-        if dim != 2 or not name.endswith("cliff")
-    ],
+        for dim in DIMS
+        for i in EXPONENTS
+    ]
 )
-def archive_points(request):
-    """Prepare a populated archive prefix and its subsequent input."""
-    name, dim = request.param
-    points = DATASETS[name](DATASET_SIZES[dim], dim, np.random.default_rng(42))
-    return points[:1024].copy(), points[1024:1152].copy()
+def points(request):
+    """Generate the points added to an empty archive."""
+    return _points(*request.param)
 
 
-@pytest.mark.parametrize("operation", ["add", "add_many"])
-def test_archive(benchmark, archive_points, operation):
-    """Measure insertion into a freshly populated archive."""
-    prefix, batch = archive_points
-    points = batch[0] if operation == "add" else batch
+def _empty_archive(points):
+    return (moocore.UnboundedArchive(dim=points.shape[1]),), {}
 
-    def setup():
-        archive = moocore.UnboundedArchive(dim=prefix.shape[1])
-        archive.add_many(prefix)
-        return (getattr(archive, operation),), {}
 
-    def insert(method):
-        return method(points)
+def test_archive_add(benchmark, points):
+    """Measure adding the points one at a time to an empty archive."""
 
-    accepted = benchmark.pedantic(insert, setup=setup, rounds=5)
-    if operation == "add":
-        assert isinstance(accepted, bool)
-    else:
-        assert len(accepted) == len(batch)
+    def add_each(archive):
+        return [archive.add(point) for point in points]
+
+    accepted = benchmark.pedantic(
+        add_each, setup=lambda: _empty_archive(points), rounds=5
+    )
+    assert len(accepted) == len(points) and accepted[0]
+
+
+def test_archive_add_many(benchmark, points):
+    """Measure adding all points in one call to an empty archive."""
+
+    def add_all(archive):
+        return archive.add_many(points)
+
+    accepted = benchmark.pedantic(
+        add_all, setup=lambda: _empty_archive(points), rounds=5
+    )
+    assert len(accepted) == len(points) and any(accepted)

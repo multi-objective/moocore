@@ -5,19 +5,27 @@ import pytest
 
 import moocore
 
-# Synthetic datasets from python/benchmarks/bench_hv.py.
+# 2D and 3D have specialized algorithms. Higher dimensions are too slow.
+SIZES = {2: 50_000, 3: 10_000, 4: 2_000, 5: 1_000}
+METHODS = [
+    "concave-cliff",
+    "inverted-simplex",
+    "convex-sphere",
+    "concave-sphere",
+    "concave-simplex",
+]
 DATASETS = [
-    pytest.param(2000, 3, id="concave-cliff-3d"),
-    pytest.param(1200, 4, id="concave-cliff-4d"),
-    pytest.param(600, 5, id="concave-cliff-5d"),
-    pytest.param(500, 6, id="concave-cliff-6d"),
+    pytest.param(method, dim, id=f"{method}-{dim}d")
+    for method in METHODS
+    for dim in SIZES
+    if method != "concave-cliff" or dim > 2
 ]
 
 
-@pytest.mark.parametrize(("size", "dim"), DATASETS)
-def test_hypervolume(benchmark, size, dim):
-    """Measure hypervolume for a generated concave-cliff front."""
-    points = moocore.generate_ndset(size, dim, method="concave-cliff", seed=42)
+@pytest.mark.parametrize(("method", "dim"), DATASETS)
+def test_hypervolume(benchmark, method, dim):
+    """Measure hypervolume for a generated front."""
+    points = moocore.generate_ndset(SIZES[dim], dim, method=method, seed=42)
     hypervolume = moocore.Hypervolume(ref=np.ones(dim))
 
     volume = benchmark(hypervolume, points)

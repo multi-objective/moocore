@@ -5,21 +5,22 @@ import pytest
 
 import moocore
 
-# Synthetic datasets and sample ranges from python/benchmarks/bench_ndom.py.
+# 2D and 3D have specialized algorithms.
+SIZES = {2: 50_000, 3: 20_000, 5: 3_000}
+METHODS = ["sphere", "convex-sphere", "concave-cliff", "inverted-simplex"]
 DATASETS = [
-    pytest.param(25_000, 4, "sphere", 500, id="sphere-4d"),
-    pytest.param(25_000, 4, "convex-sphere", 500, id="convex-4d"),
-    pytest.param(20_000, 5, "sphere", 100, id="sphere-5d"),
+    pytest.param(method, dim, id=f"{method}-{dim}d")
+    for method in METHODS
+    for dim in SIZES
+    if method != "concave-cliff" or dim > 2
 ]
 
 
-@pytest.mark.parametrize(("size", "dim", "method", "start"), DATASETS)
+@pytest.mark.parametrize(("method", "dim"), DATASETS)
 @pytest.mark.parametrize("keep_weakly", [True, False], ids=["keep", "drop"])
-def test_is_nondominated(benchmark, size, dim, method, start, keep_weakly):
-    """Measure filtering at an intermediate documentation sample size."""
-    front = moocore.generate_ndset(size, dim, method=method, seed=42)
-    sample_size = np.geomspace(start, size, num=10, dtype=int)[-4]
-    points = front[:sample_size]
+def test_is_nondominated(benchmark, method, dim, keep_weakly):
+    """Measure filtering of a generated nondominated set."""
+    points = moocore.generate_ndset(SIZES[dim], dim, method=method, seed=42)
 
     mask = benchmark(
         moocore.is_nondominated, points, maximise=True, keep_weakly=keep_weakly

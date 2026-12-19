@@ -5,34 +5,34 @@ import pytest
 
 import moocore
 
-# Synthetic datasets from python/benchmarks/bench_ndsort.py.
 DATASETS = {
-    "ran-2d": (20_000, 2),
-    "ran-3d": (20_000, 3),
-    "ran-4d": (20_000, 4),
-    "ran-5d": (20_000, 5),
-    "ran-9d": (10_000, 9),
-    "ran-10d": (10_000, 10),
+    "hypercube-uniform": lambda size, dim, rng: moocore.generate_sequence(
+        size, dim, method="cube", seed=rng
+    ),
+    "each-dominates-next": lambda size, dim, rng: moocore.generate_sequence(
+        size, dim, method="each-dominates-next", seed=rng
+    ),
+    "within-concave-sphere": lambda size, dim, rng: moocore.generate_sequence(
+        size, dim, method="sphere", r_min=0.5, seed=rng
+    ),
+    "glas2017,c=1": lambda size, dim, rng: moocore.generate_sequence(
+        size, dim, method="glas2017", c_value=1, seed=rng
+    ),
 }
+SIZES = {2: 20_000, 3: 20_000, 5: 20_000, 10: 10_000}
 
 
-@pytest.fixture(scope="module")
-def rank_points():
-    """Generate the documentation datasets in their original seed order."""
-    rng = np.random.default_rng(42)
-    datasets = {}
-    for name, size in DATASETS.items():
-        points = rng.random(size=size)
-        while len(np.unique(points, axis=0)) < len(points):
-            points = rng.random(size=size)
-        datasets[name] = points
-    return datasets
-
-
-@pytest.mark.parametrize("name", DATASETS)
-def test_pareto_rank(benchmark, rank_points, name):
-    """Measure Pareto ranking for one seeded point cloud."""
-    points = rank_points[name]
+@pytest.mark.parametrize(
+    ("name", "dim"),
+    [
+        pytest.param(name, dim, id=f"{name}-{dim}d")
+        for name in DATASETS
+        for dim in SIZES
+    ],
+)
+def test_pareto_rank(benchmark, name, dim):
+    """Measure Pareto ranking for one generated point sequence."""
+    points = DATASETS[name](SIZES[dim], dim, np.random.default_rng(42))
 
     ranks = benchmark(moocore.pareto_rank, points)
-    assert len(ranks) == len(points) and ranks.min() == 0 < ranks.max()
+    assert len(ranks) == len(points) and ranks.min() == 0
