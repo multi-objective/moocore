@@ -123,7 +123,7 @@ HDRS =  avl.h                                                                \
 
 # Relative to root folder.
 DIST_OTHER_FILES =  git_version *.mk
-DIST_ROOT_FILES = Makefile README.md LICENSE
+DIST_ROOT_FILES = Makefile README.md LICENSE Doxyfile
 OBJS  = $(SRCS:.c=.o)
 OBJS := $(OBJS:.cpp=.o)
 
@@ -241,6 +241,11 @@ treap2d_fixed_size.h: treap2d.h
 $(OBJS): common.h gcc_attribs.h config.h maxminclamp.h
 
 shlibs: clean $(SHLIB) $(CXXSHLIB)
+
+DOXYGEN ?= doxygen
+.PHONY: docs
+docs:
+	$(DOXYGEN) Doxyfile
 
 $(SHLIB): CFLAGS += $(SHLIB_CFLAGS)
 $(SHLIB): $(LIBHV_OBJS)

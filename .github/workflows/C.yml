@@ -5,6 +5,7 @@ on:
     branches-ignore: [gh-pages]
     paths:
       - '.github/workflows/C.yml'
+      - 'c/Doxyfile'
       - 'c/Make*'
       - 'c/*.mk'
       - 'c/*.[ch]p?p?'
@@ -13,6 +14,7 @@ on:
     tags-ignore: ["**"]
     paths:
       - '.github/workflows/C.yml'
+      - 'c/Doxyfile'
       - 'c/Make*'
       - 'c/*.mk'
       - 'c/*.[ch]p?p?'
@@ -142,3 +144,62 @@ jobs:
           make -C c shlibs DEBUG=0 WERROR=1
           ./tools/check_so_symbols.sh c/libmoocore.* tools/expected_libmoocore_exports.txt
           ./tools/check_so_symbols.sh c/libmoocorepp.* tools/expected_libmoocore_exports.txt
+
+  build-docs:
+    name: Build C API documentation
+    if: "! contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Doxygen
+        run: sudo apt-get update && sudo apt-get install -y doxygen
+
+      - name: Build the C API reference
+        env:
+          DEST: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'main' }}
+        run: |
+          make -C c docs
+          mkdir staging
+          mv c/docs/html "staging/$DEST"
+
+      - name: Upload docs
+        uses: actions/upload-artifact@v6
+        with:
+          name: docs-c
+          path: staging/
+          retention-days: 3
+
+  deploy-docs:
+    name: Deploy C API documentation
+    needs: [build, msys2, build-docs]
+    if: github.repository == 'multi-objective/moocore' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: gh-pages-deploy
+      queue: max
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: docs-c
+          path: artifact
+
+      - name: Deploy docs
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: artifact/main
+          target-folder: c
+          single-commit: true
+          clean: true
