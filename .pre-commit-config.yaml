@@ -57,7 +57,7 @@ repos:
     rev: v0.0.108
     hooks:
       - id: ty
-        args: [--project=python, --isolated]
+        args: [--project=python, --isolated, --no-python-downloads]
         always_run: false
 
   - repo: https://github.com/sphinx-contrib/sphinx-lint
