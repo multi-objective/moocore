@@ -100,17 +100,23 @@ for name in names:
     benchmarks = {
         "moocore": moocore.Hypervolume(ref=ref),
         "optuna": lambda z: optuna_hv(
-            z, reference_point=ref, assume_pareto=False
+            z,
+            reference_point=ref,  # noqa: B023
+            assume_pareto=False,
         ),
-        "pygmo": lambda z: pygmo_hv(points=z).compute(ref_point=ref),
+        "pygmo": lambda z: pygmo_hv(points=z).compute(ref_point=ref),  # noqa: B023
         "nevergrad": ng_HV(ref).compute,
         "moarchiving (float)": lambda z: float(
-            moarch_get_mo_archive(z, reference_point=ref).hypervolume
+            moarch_get_mo_archive(z, reference_point=ref).hypervolume  # noqa: B023
         ),
         # "paretobench": lambda z, hv=pb.Hypervolume(ref_point=ref): hv(pb.Population(f=z), None),
         # "trieste": lambda z, tf_ref=tf.convert_to_tensor(ref): float(trieste_Pareto(z, already_non_dominated=True).hypervolume_indicator(tf_ref)),
         "botorch": botorch_HV(ref_point=torch.from_numpy(-ref)).compute,
-        "fast_pareto": lambda z: fp_hv(z, ref_point=ref, assume_pareto=False),
+        "fast_pareto": lambda z: fp_hv(
+            z,
+            ref_point=ref,  # noqa: B023
+            assume_pareto=False,
+        ),
     }
     # Too slow to run.
     if dim >= 6:
@@ -138,7 +144,7 @@ for name in names:
         max_time=1,
     )
 
-    bench(lambda n: x[:n, :])
+    bench(lambda n: x[:n, :])  # noqa: B023
     bench.plots(file_prefix=file_prefix, title=title, log="xy")
 
 # To not run interactively, use python3 -m bench_ndom (without .py)

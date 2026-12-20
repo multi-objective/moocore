@@ -148,6 +148,7 @@ docstring-code-line-length = 80
 docstring-code-format = true
 [tool.ruff.lint]
 extend-select = [
+  "B023",
   "D",    # pydocstyle
   "D402", # no-signature
   "D415", # ends-in-punctuation
@@ -163,7 +164,6 @@ ignore = [
   "D213", # multi-line-summary-second-line
 ]
 extend-per-file-ignores."*benchmarks*/*.py" = [
-  "B023", # https://github.com/astral-sh/ruff/issues/29798
   "D",
   "N806", # non-lowercase-variable-in-function
   "N813",
