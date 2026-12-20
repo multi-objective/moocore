@@ -13,8 +13,6 @@ on:
       - 'c/Make*'
       - 'c/*.mk'
       - 'c/**/*.[ch]p?p?'
-      - "!python/**/README.md"
-      - "!python/**/COPYRIGHTS"
   push:
     branches: [main, 'v[0-9]+*' ]
     tags-ignore: ["**"]
@@ -28,8 +26,6 @@ on:
       - 'c/Make*'
       - 'c/*.mk'
       - 'c/**/*.[ch]p?p?'
-      - "!python/**/README.md"
-      - "!python/**/COPYRIGHTS"
   workflow_call:
   workflow_dispatch:
 
