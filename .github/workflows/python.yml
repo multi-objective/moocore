@@ -115,7 +115,7 @@ jobs:
 
   build-release-docs:
     if: github.event_name == 'release'
-    uses: ./.github/workflows/python-docs.yml
+    uses: $/.github/workflows/python-docs.yml
     permissions:
       # The called workflow also declares the main-site deployment job.
       contents: write
