@@ -8,14 +8,13 @@ on:
       - "python/doc/**"
       - "python/examples/**"
       - "python/src/**"
-      - "python/README.md"
-      - "python/benchmarks/README.md"
       - "python/pyproject.toml"
       - "python/setup.py"
-      - "python/COPYRIGHTS"
       - 'c/Make*'
       - 'c/*.mk'
       - 'c/**/*.[ch]p?p?'
+      - "!python/**/README.md"
+      - "!python/**/COPYRIGHTS"
   push:
     branches: [main, 'v[0-9]+*' ]
     tags-ignore: ["**"]
@@ -24,14 +23,13 @@ on:
       - "python/doc/**"
       - "python/examples/**"
       - "python/src/**"
-      - "python/README.md"
-      - "python/benchmarks/README.md"
       - "python/pyproject.toml"
       - "python/setup.py"
-      - "python/COPYRIGHTS"
       - 'c/Make*'
       - 'c/*.mk'
       - 'c/**/*.[ch]p?p?'
+      - "!python/**/README.md"
+      - "!python/**/COPYRIGHTS"
   workflow_call:
   workflow_dispatch:
 
