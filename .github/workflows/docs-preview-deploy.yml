@@ -1,11 +1,11 @@
 name: Deploy docs preview
 
 # Runs from the default branch with a write token. It only handles the static
-# artifact built by the unprivileged C, Python, and R workflows and never checks out
-# or executes PR code.
+# artifact built by the unprivileged C, Python docs, and R workflows and never
+# checks out or executes PR code.
 on:
   workflow_run:
-    workflows: [C, Python, R]
+    workflows: [C, Python docs, R]
     types: [completed]
 
 permissions: {}
@@ -36,9 +36,9 @@ jobs:
         id: docs
         run: |
           case "${WORKFLOW}" in
-            C)      echo "sub=c" >> "$GITHUB_OUTPUT" ;;
-            Python) echo "sub=python" >> "$GITHUB_OUTPUT" ;;
-            R)      echo "sub=r" >> "$GITHUB_OUTPUT" ;;
+            C)             echo "sub=c" >> "$GITHUB_OUTPUT" ;;
+            "Python docs") echo "sub=python" >> "$GITHUB_OUTPUT" ;;
+            R)             echo "sub=r" >> "$GITHUB_OUTPUT" ;;
             *) exit 1 ;;
           esac
 
@@ -98,7 +98,7 @@ jobs:
           script: |
             const prNumber = Number(process.env.PR_NUMBER);
             const sub = process.env.SUB;
-            const label = process.env.WORKFLOW;
+            const label = sub === 'python' ? 'Python' : process.env.WORKFLOW;
             const marker = `<!-- docs-preview-${sub}-marker -->`;
             const url = `https://multi-objective.github.io/moocore/previews/pr-${prNumber}/${sub}/`;
             const body = `${marker}\n📚 [**${label} docs preview** for this PR](${url})\n\n`;
