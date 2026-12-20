@@ -41,13 +41,16 @@ for name in names:
         name=name,
         n=n,
         bench={
-            "moocore": lambda z: moocore.epsilon_additive(z, ref=ref),
+            "moocore": lambda z: moocore.epsilon_additive(
+                z,
+                ref=ref,  # noqa: B023
+            ),
             "jMetalPy": jmetal_EPS(ref).compute,
         },
         check=check_float_values,
     )
 
-    bench(lambda n: x[:n, :])
+    bench(lambda n: x[:n, :])  # noqa: B023
     bench.plots(file_prefix=file_prefix, title=title)
 
 if "__file__" not in globals():  # Running interactively.

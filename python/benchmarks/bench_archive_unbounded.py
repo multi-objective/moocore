@@ -108,11 +108,11 @@ for n_obj, name in itertools.product(n_objs, names):
     # each size.  On the other hand, it is probably less sensitive to noise.
     setup = {
         "moocore (UnboundedArchive)": lambda z: {
-            "moa": moocore.UnboundedArchive(dim=n_obj),
+            "moa": moocore.UnboundedArchive(dim=n_obj),  # noqa: B023
             "z": z,
         },
         "moarchiving (float)": lambda z: {
-            "moa": moarch_get_mo_archive(n_obj=n_obj),
+            "moa": moarch_get_mo_archive(n_obj=n_obj),  # noqa: B023
             "z": z.tolist(),
         },
         "jmetal (NonDominatedArchive)": lambda z: {
@@ -138,7 +138,7 @@ for n_obj, name in itertools.product(n_objs, names):
 
     if n_obj == 2:
         setup["moocore (NDTree)"] = lambda z: {
-            "moa": moocore._archive.NDTreeArchive(dim=n_obj),
+            "moa": moocore._archive.NDTreeArchive(dim=n_obj),  # noqa: B023
             "z": z,
         }
         benchmarks["moocore (NDTree)"] = lambda moa, z: [moa.add(p) for p in z]
@@ -165,7 +165,7 @@ for n_obj, name in itertools.product(n_objs, names):
         # per repetition, not once per benchmark.
         rng = np.random.default_rng(42 + r)
         z = datasets[name](max_size, n_obj, rng)
-        bench(lambda n: z[:n])
+        bench(lambda n: z[:n])  # noqa: B023
 
     bench.normalise_times(normalise)
 
