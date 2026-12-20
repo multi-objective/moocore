@@ -56,12 +56,6 @@ A major difference is that Python has top-level pages that describe common funct
 
 In Python, one must decide where the documentation should be placed (in the common page or in the page of an individual function). In any case, the goals are to avoid duplicating the same text in different parts of the Python documentation and that the text is as similar as possible between Python and R.
 
-Python documentation builds independently of the Python tests and wheels,
-including for changes to `python/doc/` and `python/examples/`. Pull requests
-receive a documentation preview, and changes on `main` are deployed to the
-Python site. Python releases still build the documentation before publishing
-to PyPI.
-
 References
 ----------
 

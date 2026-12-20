@@ -5,12 +5,8 @@ on:
     branches-ignore: [gh-pages]
     paths:
       - ".github/workflows/python.yml"
-      - "python/**"
-      # Documentation and gallery examples are built by python-docs.yml.
-      - "!python/README.md"
-      - "!python/benchmarks/README.md"
-      - "!python/doc/**"
-      - "!python/examples/**"
+      - "python/src/**"
+      - "python/tests/**"
       - 'c/Make*'
       - 'c/*.mk'
       - 'c/**/*.[ch]p?p?'
@@ -19,11 +15,8 @@ on:
     tags-ignore: ["**"]
     paths:
       - ".github/workflows/python.yml"
-      - "python/**"
-      - "!python/README.md"
-      - "!python/benchmarks/README.md"
-      - "!python/doc/**"
-      - "!python/examples/**"
+      - "python/src/**"
+      - "python/tests/**"
       - 'c/Make*'
       - 'c/*.mk'
       - 'c/**/*.[ch]p?p?'
