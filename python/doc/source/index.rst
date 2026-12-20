@@ -37,14 +37,14 @@ Most critical functionality is implemented in C, with the R and Python packages 
 differences, multi-objective optimization, bi-objective optimization,
 performance measures, performance assessment
 
+.. role:: intro-card-icon
+
 .. grid:: 2
     :gutter: 4
     :padding: 2 2 0 0
     :class-container: sd-text-center
 
-
-    .. grid-item-card:: API Reference
-        :img-top: _static/index_user_guide.svg
+    .. grid-item-card:: :intro-card-icon:`📖` API Reference
         :class-card: intro-card
         :shadow: md
         :link: api_reference
@@ -53,14 +53,29 @@ performance measures, performance assessment
         The reference guide contains a detailed description of the functions,
         modules, and objects.
 
-    .. grid-item-card:: Examples
-        :img-top: _static/index_getting_started.svg
+    .. grid-item-card:: :intro-card-icon:`🎓` Examples
         :class-card: intro-card
         :shadow: md
         :link: auto_examples
         :link-type: ref
 
         Detailed examples and tutorials.
+
+    .. grid-item-card:: :intro-card-icon:`⏱️` Benchmarks
+        :class-card: intro-card
+        :shadow: md
+        :link: benchmarks
+        :link-type: ref
+
+        Performance benchmarks and comparisons.
+
+    .. grid-item-card:: :intro-card-icon:`❤️` Contribute
+        :class-card: intro-card
+        :shadow: md
+        :link: contribute
+        :link-type: ref
+
+        Learn how to contribute to the project.
 
 .. include:: benchmarks.inc.rst
 
