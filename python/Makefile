@@ -4,7 +4,7 @@
 PYTHON := $(if $(VIRTUAL_ENV),$(VIRTUAL_ENV)/bin/python3,python3)
 PIP := $(PYTHON) -m pip
 
-.PHONY : install dev-install build test doc fastdoc clean cleandoc docdeps pre-commit benchmarks
+.PHONY : install dev-install build test doc fastdoc clean cleandoc docdeps pre-commit benchmarks codspeed
 
 install: build
 	$(PIP) install . --disable-pip-version-check
@@ -46,6 +46,10 @@ clean:
 	find . -name '__pycache__' | xargs $(RM) -r
 	$(RM) -r .pytest_cache .tox .ruff_cache build src/*.egg-info/ doc/source/auto_examples
 	$(RM) .coverage coverage.xml c_coverage.xml dist/* src/moocore/*.so
+
+# Benchmarks run by CodSpeed in CI. Requires: pip install .[codspeed]
+codspeed:
+	$(PYTHON) -m pytest benchmarks/codspeed --codspeed -p no:cacheprovider
 
 benchmarks: install
 	$(RM) ./benchmarks/*_bench-*.png

@@ -57,6 +57,10 @@ benchmarks = [
   "pygmo>=2.20; python_version>='3.11'",
   "pymoo>=0.6.1.6",
 ]
+codspeed = [
+  "pytest>7",
+  "pytest-codspeed>=5",
+]
 coverage = [
   "coverage[toml]",
   "gcovr",

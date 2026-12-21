@@ -1,0 +1,61 @@
+name: CodSpeed
+
+on:
+  pull_request:
+    branches-ignore: [gh-pages]
+    paths:
+      - ".github/workflows/codspeed.yml"
+      - "python/src/**"
+      - "python/benchmarks/codspeed/**"
+      - "python/pyproject.toml"
+      - "python/setup.py"
+      - 'c/Make*'
+      - 'c/*.mk'
+      - 'c/**/*.[ch]p?p?'
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/codspeed.yml"
+      - "python/src/**"
+      - "python/benchmarks/codspeed/**"
+      - "python/pyproject.toml"
+      - "python/setup.py"
+      - 'c/Make*'
+      - 'c/*.mk'
+      - 'c/**/*.[ch]p?p?'
+  # Manual run, also used by CodSpeed to backtest performance.
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  # Required for OIDC authentication with CodSpeed.
+  id-token: write
+
+jobs:
+  benchmarks:
+    name: Run benchmarks
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install moocore and benchmark dependencies
+        run: python3 -m pip install ".[codspeed]"
+        working-directory: python
+
+      - name: Run benchmarks
+        uses: CodSpeedHQ/action@v5
+        with:
+          mode: simulation
+          working-directory: python
+          run: make codspeed
