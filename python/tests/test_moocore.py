@@ -347,6 +347,30 @@ def test_is_nondominated_keep_weakly(dim):
     check_roll_column(np.vstack((x, x, x)), dim)
 
 
+@pytest.mark.parametrize("dim", [2, 3])
+@pytest.mark.parametrize("keep_weakly", [False, True])
+@pytest.mark.parametrize("incomparable_index", [None, 1, -1])
+def test_is_nondominated_first_point(dim, keep_weakly, incomparable_index):
+    points = np.zeros((5, dim))
+    points[1, 0] = 2
+    points[2, -1] = 1
+    points[3, 0] = -0.0
+    points[4, 0] = 1
+    expected = [True, False, False, keep_weakly, False]
+    if incomparable_index is not None:
+        points[incomparable_index, -1] = -1
+        expected[incomparable_index] = True
+
+    # The first objective is minimized and the others are maximized.
+    points[:, 1:] *= -1
+    maximise = [False] + [True] * (dim - 1)
+    options = {"maximise": maximise, "keep_weakly": keep_weakly}
+    assert_array_equal(moocore.is_nondominated(points, **options), expected)
+    assert_array_equal(
+        moocore.filter_dominated(points, **options), points[expected]
+    )
+
+
 def test_is_nondominated(test_datapath):
     X = moocore.get_dataset("input1.dat")
     subset = X[X[:, 2] == 3, :2]
