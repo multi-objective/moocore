@@ -93,6 +93,49 @@ generate_row_pointers_asc_rev_3d(const double * restrict points, size_t size)
     return p;
 }
 
+static inline bool
+no_worse_low_dim(const double * restrict first,
+                  const double * restrict point, dimension_t dim)
+{
+    return first[0] <= point[0] && first[1] <= point[1]
+        && (dim == 2 || first[2] <= point[2]);
+}
+
+/* If the first point is no worse in any objective than every other point,
+   only its duplicates can also be on the front. Return 0 on a failed scan
+   without changing nondom. */
+static inline size_t
+find_nondominated_first_point(const double * restrict points, size_t size,
+                              dimension_t dim, bool keep_weakly,
+                              boolvec * restrict nondom)
+{
+    ASSUME(dim == 2 || dim == 3);
+    ASSUME(size > 1);
+    // Reject a trailing counterexample before scanning the prefix.
+    size_t last = size - 1;
+    if (!no_worse_low_dim(points, points + last * dim, dim))
+        return 0;
+    for (size_t k = 1; k < last; k++) {
+        if (!no_worse_low_dim(points, points + k * dim, dim))
+            return 0;
+    }
+
+    if (!keep_weakly) {
+        memset(nondom + 1, false, last * sizeof(*nondom));
+        return 1;
+    }
+
+    size_t count = 1;
+    for (size_t k = 1; k < size; k++) {
+        const double * point = points + k * dim;
+        bool equal = points[0] == point[0] && points[1] == point[1]
+            && (dim == 2 || points[2] == point[2]);
+        nondom[k] = equal;
+        count += equal;
+    }
+    return count;
+}
+
 /**
    Store which points are nondominated in nondom and return the number of
    nondominated points.
@@ -156,6 +199,9 @@ find_nondominated_set_2d_(const double * restrict points, size_t size,
                           const bool keep_weakly, boolvec * restrict nondom)
 {
     ASSUME(nondom != NULL);
+    size_t count = find_nondominated_first_point(points, size, 2, keep_weakly, nondom);
+    if (count != 0)
+        return count;
     return keep_weakly
         ? find_nondominated_2d_impl(points, size, true, nondom)
         : find_nondominated_2d_impl(points, size, false, nondom);
@@ -188,6 +234,9 @@ find_nondominated_set_3d_impl(const double * restrict points, size_t size,
                               const bool keep_weakly, boolvec * restrict nondom)
 {
     ASSUME(nondom != NULL);
+    size_t count = find_nondominated_first_point(points, size, 3, keep_weakly, nondom);
+    if (count != 0)
+        return count;
     const double ** rows = generate_row_pointers_asc_rev_3d(points, size);
     size_t new_size = keep_weakly
         ? find_nondominated_3d_impl_sorted(rows, size,  true, /* find_dominated=*/false)
