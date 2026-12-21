@@ -6,6 +6,7 @@
 [![PyPI - Downloads](https://img.shields.io/pypi/dm/moocore?color=blue)][py-moocore-pypi-stats]
 [![Python build status][py-build-badge]][py-build-link]
 [![coverage][py-coverage-badge]][py-coverage-link]
+[![CodSpeed](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://app.codspeed.io/multi-objective/moocore?utm_source=badge)
 <!-- badges: end -->
 
 [ **Documentation** ([stable][py-moocore-homepage] | [dev][py-moocore-homepage-dev]) ]
