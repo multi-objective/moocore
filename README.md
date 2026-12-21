@@ -10,6 +10,7 @@
 
 [![pre-commit.ci status](https://results.pre-commit.ci/badge/github/multi-objective/moocore/main.svg)](https://results.pre-commit.ci/latest/github/multi-objective/moocore/main)
 [![Testsuite status][testsuite-badge]][testsuite-link]
+[![CodSpeed](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://app.codspeed.io/multi-objective/moocore?utm_source=badge)
 
 **Contributors:**
     [Manuel López-Ibáñez](https://lopez-ibanez.eu),
