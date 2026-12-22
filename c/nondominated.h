@@ -93,69 +93,63 @@ generate_row_pointers_asc_rev_3d(const double * restrict points, size_t size)
     return p;
 }
 
-static inline bool
-point_has_nan(const double * point, dimension_t dim)
-{
-    for (dimension_t d = 0; d < dim; d++) {
-        if (isnan(point[d]))
-            return true;
-    }
-    return false;
-}
+typedef struct {
+    size_t end;
+    size_t pivot;
+} dominance_prefix_t;
 
-/* Return the end of the prunable prefix weakly dominated by row zero.
-   Keep the full sweep for unordered inputs or a short prefix. */
-static inline size_t
-first_point_dominance_prefix(const double * restrict points, size_t size, dimension_t dim)
+/* Scan a prefix weakly dominated by a single pivot. A strictly better row
+   can replace the pivot because it also dominates every earlier row. */
+static inline dominance_prefix_t
+find_dominance_prefix(const double * restrict points, size_t size, dimension_t dim)
 {
     ASSUME(dim == 2 || dim == 3);
     ASSUME(size > 1);
-    if (unlikely(point_has_nan(points, dim)))
-        return 1;
 
-    size_t end = 1;
-    for (; end < size; end++) {
-        const double * point = points + end * dim;
-        if (!weakly_dominates(points, point, dim))
+    dominance_prefix_t prefix = { .end = 1, .pivot = 0 };
+    const double * pivot = points;
+    for (; prefix.end < size; prefix.end++) {
+        const double * point = points + prefix.end * dim;
+        if (weakly_dominates(pivot, point, dim))
+            continue;
+        if (!weakly_dominates(point, pivot, dim))
             break;
-        if (unlikely(point_has_nan(point, dim)))
-            return 1;
+        prefix.pivot = prefix.end;
+        pivot = point;
     }
-    // Only validate the tail when pruning removes at least as many rows.
-    if (end <= size / 2)
-        return 1;
-    for (size_t k = end; k < size; k++) {
-        if (unlikely(point_has_nan(points + k * dim, dim)))
-            return 1;
-    }
-    return end;
+    return prefix;
 }
 
 static inline const double **
-generate_rows_retaining_first(const double * restrict points, size_t size,
-                               dimension_t dim, size_t end)
+generate_rows_retaining_pivot(const double * restrict points, size_t size,
+                              dimension_t dim, dominance_prefix_t prefix)
 {
-    const double ** rows = generate_row_pointers(points + (end - 1) * dim,
-                                                  size - end + 1, dim);
-    rows[0] = points;
+    const double ** rows = generate_row_pointers(points + (prefix.end - 1) * dim,
+                                                  size - prefix.end + 1, dim);
+    rows[0] = points + prefix.pivot * dim;
     return rows;
 }
 
-/* Only duplicates of a surviving first point can be retained in its prefix. */
+/* Rows before the pivot are strictly dominated. Only duplicates of a
+   surviving pivot can be retained after it in the prefix. */
 static inline size_t
-restore_nondominated_prefix(const double * restrict points, size_t end,
+restore_nondominated_prefix(const double * restrict points, dominance_prefix_t prefix,
                              dimension_t dim, bool keep_weakly, boolvec * restrict nondom)
 {
-    if (end == 1)
+    if (prefix.end == 1)
         return 0;
-    if (!keep_weakly || !nondom[0]) {
-        memset(nondom + 1, false, (end - 1) * sizeof(*nondom));
+    if (prefix.pivot > 0)
+        memset(nondom, false, prefix.pivot * sizeof(*nondom));
+    size_t after_pivot = prefix.pivot + 1;
+    if (!keep_weakly || !nondom[prefix.pivot]) {
+        memset(nondom + after_pivot, false, (prefix.end - after_pivot) * sizeof(*nondom));
         return 0;
     }
 
+    const double * pivot = points + prefix.pivot * dim;
     size_t count = 0;
-    for (size_t k = 1; k < end; k++) {
-        bool equal = all_equal_double(points, points + k * dim, dim);
+    for (size_t k = after_pivot; k < prefix.end; k++) {
+        bool equal = all_equal_double(pivot, points + k * dim, dim);
         nondom[k] = equal;
         count += equal;
     }
@@ -227,18 +221,18 @@ find_nondominated_set_2d_(const double * restrict points, size_t size,
                           const bool keep_weakly, boolvec * restrict nondom)
 {
     ASSUME(nondom != NULL);
-    size_t end = first_point_dominance_prefix(points, size, 2);
+    dominance_prefix_t prefix = find_dominance_prefix(points, size, 2);
     size_t count = 1;
-    if (end < size) {
-        const double ** p = generate_rows_retaining_first(points, size, 2, end);
-        size_t active = size - end + 1;
+    if (prefix.end < size) {
+        const double ** p = generate_rows_retaining_pivot(points, size, 2, prefix);
+        size_t active = size - prefix.end + 1;
         radix_sort_asc_rev_2d(p, active);
         count = keep_weakly
             ? find_nondominated_2d_impl_sorted(points, p, active, true, nondom)
             : find_nondominated_2d_impl_sorted(points, p, active, false, nondom);
         free(p);
     }
-    return count + restore_nondominated_prefix(points, end, 2, keep_weakly, nondom);
+    return count + restore_nondominated_prefix(points, prefix, 2, keep_weakly, nondom);
 }
 
 size_t find_nondominated_3d_impl_sorted(const double ** restrict rows, size_t size,
@@ -268,12 +262,12 @@ find_nondominated_set_3d_impl(const double * restrict points, size_t size,
                               const bool keep_weakly, boolvec * restrict nondom)
 {
     ASSUME(nondom != NULL);
-    size_t end = first_point_dominance_prefix(points, size, 3);
-    if (end == size)
-        return 1 + restore_nondominated_prefix(points, end, 3, keep_weakly, nondom);
+    dominance_prefix_t prefix = find_dominance_prefix(points, size, 3);
+    if (prefix.end == size)
+        return 1 + restore_nondominated_prefix(points, prefix, 3, keep_weakly, nondom);
 
-    const double ** rows = generate_rows_retaining_first(points, size, 3, end);
-    size_t active = size - end + 1;
+    const double ** rows = generate_rows_retaining_pivot(points, size, 3, prefix);
+    size_t active = size - prefix.end + 1;
     radix_sort_asc_rev_3d(rows, active);
     size_t new_size = keep_weakly
         ? find_nondominated_3d_impl_sorted(rows, active,  true, /* find_dominated=*/false)
@@ -290,7 +284,7 @@ find_nondominated_set_3d_impl(const double * restrict points, size_t size,
         } while (n < new_size);
     }
     free(rows);
-    return new_size + restore_nondominated_prefix(points, end, 3, keep_weakly, nondom);
+    return new_size + restore_nondominated_prefix(points, prefix, 3, keep_weakly, nondom);
 }
 
 /**
