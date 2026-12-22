@@ -252,16 +252,31 @@ size_t find_nondominated_3d_impl_sorted(const double ** restrict rows, size_t si
                                         const bool keep_weakly,
                                         const bool find_dominated);
 
+static inline const double **
+generate_sorted_prefix_rows_3d(const double * restrict points, size_t active,
+                               dominance_prefix_t prefix)
+{
+    const double ** rows = generate_rows_retaining_pivot(points, active, 3, prefix);
+    radix_sort_asc_rev_3d(rows, active);
+    return rows;
+}
+
 static inline size_t
 find_dominated_3d_impl(const double * restrict points, size_t size, bool keep_weakly)
 {
-    // Sort in ascending lexicographic order from the last dimension.
-    const double ** rows = generate_row_pointers_asc_rev_3d(points, size);
+    dominance_prefix_t prefix = find_dominance_prefix(points, size, 3, keep_weakly,
+                                                      /*nondom=*/NULL);
+    if (prefix.first_dominated < size)
+        return prefix.first_dominated;
+    if (prefix.end == size)
+        return size;
+
+    size_t active = size - prefix.end + 1;
+    const double ** rows = generate_sorted_prefix_rows_3d(points, active, prefix);
     size_t pos = keep_weakly
-        ? find_nondominated_3d_impl_sorted(rows, size,  true, /* find_dominated=*/true)
-        : find_nondominated_3d_impl_sorted(rows, size, false, /* find_dominated=*/true);
-    if (pos < size)
-        pos = row_index_from_ptr(points, rows[pos], 3);
+        ? find_nondominated_3d_impl_sorted(rows, active,  true, /* find_dominated=*/true)
+        : find_nondominated_3d_impl_sorted(rows, active, false, /* find_dominated=*/true);
+    pos = pos < active ? row_index_from_ptr(points, rows[pos], 3) : size;
     free(rows);
     return pos;
 }
@@ -280,8 +295,7 @@ find_nondominated_set_3d_impl(const double * restrict points, size_t size,
         return keep_weakly ? 1 + finish_weak_prefix(points, prefix, 3, nondom) : 1;
 
     size_t active = size - prefix.end + 1;
-    const double ** rows = generate_rows_retaining_pivot(points, active, 3, prefix);
-    radix_sort_asc_rev_3d(rows, active);
+    const double ** rows = generate_sorted_prefix_rows_3d(points, active, prefix);
     size_t new_size = keep_weakly
         ? find_nondominated_3d_impl_sorted(rows, active,  true, /* find_dominated=*/false)
         : find_nondominated_3d_impl_sorted(rows, active, false, /* find_dominated=*/false);
