@@ -398,6 +398,31 @@ def test_is_nondominated_partial_prefix(dim, keep_weakly, first_survives):
     )
 
 
+@pytest.mark.parametrize("dim", [2, 3])
+@pytest.mark.parametrize("keep_weakly", [False, True])
+@pytest.mark.parametrize("pivot_survives", [False, True])
+def test_is_nondominated_replaces_pivot(dim, keep_weakly, pivot_survives):
+    levels = np.array([5, 5, 4, 6, 4, 2, 2, 2, 4])
+    points = np.repeat(levels[:, None], dim, axis=1)
+    points[7, :2] = [1, 3]
+    if not pivot_survives:
+        points[8] = 1
+    expected = [False] * 5 + [
+        pivot_survives,
+        pivot_survives and keep_weakly,
+        pivot_survives,
+        not pivot_survives,
+    ]
+
+    assert_array_equal(
+        moocore.is_nondominated(points, keep_weakly=keep_weakly), expected
+    )
+    assert_array_equal(
+        moocore.filter_dominated(points, keep_weakly=keep_weakly),
+        points[expected],
+    )
+
+
 def test_is_nondominated(test_datapath):
     X = moocore.get_dataset("input1.dat")
     subset = X[X[:, 2] == 3, :2]
