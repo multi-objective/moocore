@@ -371,6 +371,23 @@ def test_is_nondominated_first_point(dim, keep_weakly, incomparable_index):
     )
 
 
+@pytest.mark.parametrize("dim", [2, 3])
+@pytest.mark.parametrize("keep_weakly", [False, True])
+@pytest.mark.parametrize("first_survives", [False, True])
+def test_is_nondominated_partial_prefix(dim, keep_weakly, first_survives):
+    points = np.zeros((6, dim))
+    points[1, 0] = -0.0
+    points[2:4] = [[1] * dim, [2] * dim]
+    points[4, :2] = [-1, int(first_survives)]
+    points[5] = 3
+    expected = [first_survives, first_survives and keep_weakly, False, False, True, False]
+
+    assert_array_equal(moocore.is_nondominated(points, keep_weakly=keep_weakly), expected)
+    assert_array_equal(
+        moocore.filter_dominated(points, keep_weakly=keep_weakly), points[expected]
+    )
+
+
 def test_is_nondominated(test_datapath):
     X = moocore.get_dataset("input1.dat")
     subset = X[X[:, 2] == 3, :2]
