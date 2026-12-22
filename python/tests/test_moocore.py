@@ -380,11 +380,21 @@ def test_is_nondominated_partial_prefix(dim, keep_weakly, first_survives):
     points[2:4] = [[1] * dim, [2] * dim]
     points[4, :2] = [-1, int(first_survives)]
     points[5] = 3
-    expected = [first_survives, first_survives and keep_weakly, False, False, True, False]
+    expected = [
+        first_survives,
+        first_survives and keep_weakly,
+        False,
+        False,
+        True,
+        False,
+    ]
 
-    assert_array_equal(moocore.is_nondominated(points, keep_weakly=keep_weakly), expected)
     assert_array_equal(
-        moocore.filter_dominated(points, keep_weakly=keep_weakly), points[expected]
+        moocore.is_nondominated(points, keep_weakly=keep_weakly), expected
+    )
+    assert_array_equal(
+        moocore.filter_dominated(points, keep_weakly=keep_weakly),
+        points[expected],
     )
 
 
