@@ -154,7 +154,9 @@ html_theme = "pydata_sphinx_theme"
 # Use the version switcher metadata maintained in the gh-pages branch.
 # Pull request builds use the PR ref so preview pages are not labelled as a
 # released version.
-if os.environ.get("GITHUB_ACTIONS") and os.environ.get("GITHUB_HEAD_REF"):
+if os.environ.get("MOOCORE_DOC_VERSION"):
+    switcher_version = os.environ["MOOCORE_DOC_VERSION"]
+elif os.environ.get("GITHUB_ACTIONS") and os.environ.get("GITHUB_HEAD_REF"):
     switcher_version = os.environ["GITHUB_HEAD_REF"]
 elif ".dev" in version:
     switcher_version = "dev"
