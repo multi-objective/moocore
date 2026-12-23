@@ -726,7 +726,5 @@ def UnboundedArchive(  # noqa: N802
             keep_duplicates=keep_duplicates,
             has_x_values=has_x_values,
         )
-    if dim < 2:
-        raise ValueError("'dim' cannot be smaller than 2")
 
-    raise NotImplementedError("This type of archive is not implemented yet")
+    raise ValueError("'dim' cannot be smaller than 2")
