@@ -19,7 +19,8 @@
     Mickaël Binois,
     Leonardo C.T. Bezerra,
     Fergus Rooney,
-    [Lennart Schäpermeier](https://schaepermeier.github.io).
+    [Lennart Schäpermeier](https://schaepermeier.github.io),
+    Jonathan Fieldsend.
 
 ---------------------------------------
 
@@ -57,6 +58,7 @@ The following projects currently use `moocore`:
  - [`GPareto`](https://github.com/mbinois/GPareto)
  - [`IOHInspector`](https://github.com/IOHprofiler/IOHinspector?tab=readme-ov-file)
  - [`Liger`](https://ligerdev.shef.ac.uk/liger-development-team/liger-ce)
+ - [VAMOS: Vectorized Architecture for Multiobjective Optimization Studies](https://github.com/vamos-optimization/VAMOS)
  - [`bbotk`](https://bbotk.mlr-org.com/)
  - [`bonobench`](https://github.com/schaepermeier/bonobench)
  - [`dmosopt`](https://dmosopt.github.io/dmosopt/)

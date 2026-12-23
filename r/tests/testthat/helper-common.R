@@ -9,13 +9,13 @@ save_csv_xz <- function(code, pattern)
   path <- tempfile(fileext = ".csv.xz")
   res <- code
   write.table(file = withr::local_connection(xzfile(path, "wb")),
-    res, row.names = FALSE, col.names=FALSE, sep=",")
+    res, row.names = FALSE, col.names = FALSE, sep = ",")
   path
 }
 
 compare_file_text_compressed <- function(old, new)
 {
-  if (compare_file_binary(old, new))
+  if (testthat::compare_file_binary(old, new))
     return(TRUE)
   old <- base::readLines(withr::local_connection(gzfile(old, open = "rb")), warn = FALSE)
   new <- base::readLines(withr::local_connection(gzfile(new, open = "rb")), warn = FALSE)

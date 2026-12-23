@@ -1,7 +1,7 @@
 ci:
   # roxygenize produces renv errors. ty needs network access while running,
   # which is unavailable in pre-commit.ci; it runs in GitHub Actions instead.
-  skip: [roxygenize, ty]
+  skip: [ty]
   autofix_prs: true
   autofix_commit_msg: |
         [pre-commit.ci] auto fixes from pre-commit.com hooks
@@ -54,10 +54,10 @@ repos:
         require_serial: true
 
   - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: v0.0.99
+    rev: v0.0.108
     hooks:
       - id: ty
-        args: [--project=python, --isolated]
+        args: [--project=python, --isolated, --no-python-downloads]
         always_run: false
 
   - repo: https://github.com/sphinx-contrib/sphinx-lint
@@ -68,6 +68,10 @@ repos:
   - repo: https://github.com/lorenzwalthert/precommit
     rev: v0.4.3.9034
     hooks:
+      - id: style-files
+        args: [--scope=spaces, --include_roxygen_examples=false]
+        files: '^r/.*\.[rR]$'
+        exclude: '(^r/tests/testthat/test-doctest-|renv/activate\.R$)'
       - id: parsable-R
       - id: no-browser-statement
       - id: no-print-statement
@@ -77,10 +81,14 @@ repos:
         args: [--root=r]
         files: '^r/R/'
         exclude: '(do\.R|vignettes/articles/.+\.Rmd)'
-      - id: roxygenize
-        args: [--root=r]
-        files: '^r/(R|man)/'
-        additional_dependencies:
-          - Rdpack
-          - doctest
-          - matrixStats
+      - id: lintr
+        files: '^r/.*\.[rR]$'
+        exclude: '(^r/tests/testthat/test-doctest-|renv/activate\.R$)'
+      ## roxygenize hook is too glitchy. Try again in a few years.
+      # - id: roxygenize
+      #   args: [--root=r]
+      #   files: '^r/(R|man)/'
+      #   additional_dependencies:
+      #     - Rdpack
+      #     - doctest
+      #     - matrixStats

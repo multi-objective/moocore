@@ -1,0 +1,112 @@
+name: Python docs
+
+on:
+  pull_request:
+    branches-ignore: [gh-pages]
+    paths:
+      - ".github/workflows/python-docs.yml"
+      - "python/doc/**"
+      - "python/examples/**"
+      - "python/src/**"
+      - "python/pyproject.toml"
+      - "python/setup.py"
+      - 'c/Make*'
+      - 'c/*.mk'
+      - 'c/**/*.[ch]p?p?'
+  push:
+    branches: [main, 'v[0-9]+*' ]
+    tags-ignore: ["**"]
+    paths:
+      - ".github/workflows/python-docs.yml"
+      - "python/doc/**"
+      - "python/examples/**"
+      - "python/src/**"
+      - "python/pyproject.toml"
+      - "python/setup.py"
+      - 'c/Make*'
+      - 'c/*.mk'
+      - 'c/**/*.[ch]p?p?'
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  # Keep this distinct from the caller's group when building release docs.
+  group: python-docs-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-doc:
+    name: Build documentation
+    if: "! contains(github.event.head_commit.message, '[skip ci]')"
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install the package and the doc build requirements
+        run: python3 -m pip install '.[docs]'
+        working-directory: python
+
+      - name: Cache intersphinx inventories
+        uses: actions/cache@v5
+        with:
+          path: python/doc/_build/doctrees/__intersphinx_cache__/
+          key: intersphinx-${{ hashFiles('python/doc/source/conf.py') }}
+          restore-keys: intersphinx-
+
+      - name: Build the docs 🔧
+        env:
+          DEST: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'main' }}
+        run: |
+          make -C doc html
+          mkdir ../staging
+          mv doc/_build/html "../staging/$DEST"
+        working-directory: python
+
+      - name: Upload docs
+        if: github.event_name != 'release'
+        uses: actions/upload-artifact@v6
+        with:
+          name: docs-python
+          path: staging/
+          retention-days: 3
+          if-no-files-found: error
+
+  deploy-docs:
+    name: Deploy docs
+    needs: build-doc
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: gh-pages-deploy
+      queue: max
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: docs-python
+          path: artifact
+
+      - name: Deploy 🚀
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: artifact/main
+          target-folder: python
+          single-commit: true
+          clean: true

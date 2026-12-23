@@ -1,3 +1,5 @@
+.. _benchmarks:
+
 Benchmarks
 ==========
 
@@ -119,31 +121,81 @@ and a :math:`O(n^2\log n)` algorithm for 3 dimensions.  As the plots show, this
 makes `moocore`_ significantly faster than `paretoset`_, `DESDEO`_ and
 `pygmo`_.  With higher dimensions, `moocore`_ uses a :math:`O(n^2\log^{m-2}n)`
 algorithm instead of the :math:`O(n^3)` algorithm in `paretoset`_, `DESDEO`_
-(compiled with `Numba`_) and `pygmo`_ (which is implement in C++).  In these
-benchmarks, points are sampled uniformly at random within the hypercube.
+(compiled with `Numba`_) and `pygmo`_ (which is implemented in C++).
 
-|ndsort_bench-ran-2d| |ndsort_bench-ran-3d|
+Points are generated using :func:`~moocore.generate_sequence`. All packages,
+except `moocore`_, are significantly slower for the ``each-dominates-next``
+benchmark. They are even slower for ``each-dominates-previous`` data (not shown
+here because they take too long).
 
-|ndsort_bench-ran-4d| |ndsort_bench-ran-5d|
 
-|ndsort_bench-ran-9d| |ndsort_bench-ran-10d|
+|ndsort_bench-hypercube-uniform-2d-time| |ndsort_bench-within-concave-sphere-2d-time|
 
-.. |ndsort_bench-ran-2d| image:: _static/bench/ndsort_bench-ran-2d-time.png
+|ndsort_bench-each-dominates-next-2d-time| |ndsort_bench-glas2017,c=1-2d-time|
+
+
+.. |ndsort_bench-each-dominates-next-2d-time| image:: _static/bench/ndsort_bench-each-dominates-next-2d-time.png
    :width: 49%
 
-.. |ndsort_bench-ran-3d| image:: _static/bench/ndsort_bench-ran-3d-time.png
+.. |ndsort_bench-glas2017,c=1-2d-time| image:: _static/bench/ndsort_bench-glas2017,c=1-2d-time.png
    :width: 49%
 
-.. |ndsort_bench-ran-4d| image:: _static/bench/ndsort_bench-ran-4d-time.png
+.. |ndsort_bench-hypercube-uniform-2d-time| image:: _static/bench/ndsort_bench-hypercube-uniform-2d-time.png
    :width: 49%
 
-.. |ndsort_bench-ran-5d| image:: _static/bench/ndsort_bench-ran-5d-time.png
+.. |ndsort_bench-within-concave-sphere-2d-time| image:: _static/bench/ndsort_bench-within-concave-sphere-2d-time.png
    :width: 49%
 
-.. |ndsort_bench-ran-9d| image:: _static/bench/ndsort_bench-ran-9d-time.png
+|ndsort_bench-hypercube-uniform-3d-time| |ndsort_bench-within-concave-sphere-3d-time|
+
+|ndsort_bench-each-dominates-next-3d-time| |ndsort_bench-glas2017,c=1-3d-time|
+
+
+.. |ndsort_bench-each-dominates-next-3d-time| image:: _static/bench/ndsort_bench-each-dominates-next-3d-time.png
    :width: 49%
 
-.. |ndsort_bench-ran-10d| image:: _static/bench/ndsort_bench-ran-10d-time.png
+.. |ndsort_bench-glas2017,c=1-3d-time| image:: _static/bench/ndsort_bench-glas2017,c=1-3d-time.png
+   :width: 49%
+
+.. |ndsort_bench-hypercube-uniform-3d-time| image:: _static/bench/ndsort_bench-hypercube-uniform-3d-time.png
+   :width: 49%
+
+.. |ndsort_bench-within-concave-sphere-3d-time| image:: _static/bench/ndsort_bench-within-concave-sphere-3d-time.png
+   :width: 49%
+
+
+|ndsort_bench-hypercube-uniform-4d-time| |ndsort_bench-within-concave-sphere-4d-time|
+
+|ndsort_bench-each-dominates-next-4d-time| |ndsort_bench-glas2017,c=1-4d-time|
+
+
+.. |ndsort_bench-each-dominates-next-4d-time| image:: _static/bench/ndsort_bench-each-dominates-next-4d-time.png
+   :width: 49%
+
+.. |ndsort_bench-glas2017,c=1-4d-time| image:: _static/bench/ndsort_bench-glas2017,c=1-4d-time.png
+   :width: 49%
+
+.. |ndsort_bench-hypercube-uniform-4d-time| image:: _static/bench/ndsort_bench-hypercube-uniform-4d-time.png
+   :width: 49%
+
+.. |ndsort_bench-within-concave-sphere-4d-time| image:: _static/bench/ndsort_bench-within-concave-sphere-4d-time.png
+   :width: 49%
+
+|ndsort_bench-hypercube-uniform-10d-time| |ndsort_bench-within-concave-sphere-10d-time|
+
+|ndsort_bench-each-dominates-next-10d-time| |ndsort_bench-glas2017,c=1-10d-time|
+
+
+.. |ndsort_bench-each-dominates-next-10d-time| image:: _static/bench/ndsort_bench-each-dominates-next-10d-time.png
+   :width: 49%
+
+.. |ndsort_bench-glas2017,c=1-10d-time| image:: _static/bench/ndsort_bench-glas2017,c=1-10d-time.png
+   :width: 49%
+
+.. |ndsort_bench-hypercube-uniform-10d-time| image:: _static/bench/ndsort_bench-hypercube-uniform-10d-time.png
+   :width: 49%
+
+.. |ndsort_bench-within-concave-sphere-10d-time| image:: _static/bench/ndsort_bench-within-concave-sphere-10d-time.png
    :width: 49%
 
 
@@ -282,6 +334,11 @@ The following plots benchmark the speed of computing the :ref:`epsilon indicator
 .. |fig_igd_plus_bench| image:: _static/bench/igd_plus_bench-ran.1000pts.3d-time.png
    :width: 48%
 
+
+Archiving Benchmarks
+--------------------
+
+See :ref:`Archiving Benchmarks  <benchmarks_archiving>`.
 
 
 .. _BoFire: https://experimental-design.github.io/bofire/

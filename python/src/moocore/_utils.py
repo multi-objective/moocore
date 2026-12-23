@@ -1,9 +1,28 @@
-from typing import Any
+from collections.abc import Sequence
+from typing import Any, TypeAlias
 
 import numpy as np
-from numpy.typing import ArrayLike  # For type hints
+from numpy.typing import ArrayLike, NDArray  # For type hints
 
 from ._libmoocore import ffi  # ty: ignore[import-not-found]
+
+MaximiseType: TypeAlias = bool | Sequence[bool | int] | NDArray[np.bool_]
+
+
+def np_asarray_c(x: Any, dtype: type, copy: bool | None = None) -> np.ndarray:
+    x = np.asarray(x, dtype=dtype, order="C", copy=copy)
+    if not x.flags.aligned:
+        # With copy=None, the result may still be unaligned for a double pointer.
+        return x.copy(order="C")
+    return x
+
+
+def np_asarray_c_int(x: Any, copy: bool | None = None) -> np.ndarray:
+    return np_asarray_c(x, dtype=np.intc, copy=copy)
+
+
+def np_asarray_c_double(x: Any, copy: bool | None = None) -> np.ndarray:
+    return np_asarray_c(x, dtype=float, copy=copy)
 
 
 def get1_and_is_copied(x: Any, x_: Any) -> tuple[Any, bool]:
@@ -11,11 +30,11 @@ def get1_and_is_copied(x: Any, x_: Any) -> tuple[Any, bool]:
     return x, x_copied
 
 
-def asarray_maybe_copy(
+def asarray_c_double_maybe_copy(
     x: ArrayLike, dtype: type = float
 ) -> tuple[np.ndarray, bool]:
     """Convert to numpy array of dtype=float and detect copies."""
-    return get1_and_is_copied(np.asarray(x, dtype=dtype), x)
+    return get1_and_is_copied(np_asarray_c_double(x), x)
 
 
 def unique_nosort(array: ArrayLike, axis: int | None = None) -> np.ndarray:
@@ -28,14 +47,45 @@ def unique_nosort(array: ArrayLike, axis: int | None = None) -> np.ndarray:
     return uniq[index.argsort()]
 
 
-def np2d_to_double_array(
+def _as_1d_float_array(
+    f: ArrayLike, *, dim: int, name: str = "f", copy: bool | None = None
+) -> np.ndarray:
+    """Convert input to a validated 1D float array."""
+    result = np_asarray_c_double(f, copy=copy)
+    if result.ndim != 1:
+        raise ValueError(f"'{name}' must be a 1D objective vector")
+    if result.shape[0] != dim:
+        raise ValueError(f"'{name}' must have length {dim}")
+    return result
+
+
+def _as_2d_float_array(
+    f: ArrayLike, *, dim: int, name: str = "f"
+) -> np.ndarray:
+    """Convert input to a validated 2D float matrix."""
+    result = np_asarray_c_double(f)
+    if result.ndim != 2:
+        if result.ndim == 1:
+            result = result.reshape(1, -1)
+        else:
+            raise ValueError(f"'{name}' must be a 1D vector or 2D matrix")
+    if result.shape[1] != dim:
+        raise ValueError(f"'{name}' must have {dim} columns")
+    return result
+
+
+def np2d_to_c_double_array(
     x: np.ndarray, ctype_shape: tuple[str, str] = ("int", "int")
 ) -> tuple[ffi.CData, ffi.CData, ffi.CData]:
+    """Convert from Numpy array to C array.
+
+    Assumes that the input is correct. Otherwise, use np_asarray_c_double().
+
+    """
     nrows = ffi.cast(ctype_shape[0], x.shape[0])
     ncols = ffi.cast(ctype_shape[1], x.shape[1])
-    # FIXME: This may cause an unexpected copy. Make this an assert and force
-    # the caller to enforce it if needed.
-    x = np.ascontiguousarray(x)
+    if not (x.dtype == float and x.flags.c_contiguous and x.flags.aligned):
+        raise TypeError("Expected a C ordered contiguous aligned float64 array")
     x = ffi.from_buffer("double []", x)
     return x, nrows, ncols
 
@@ -43,22 +93,40 @@ def np2d_to_double_array(
 def np1d_to_c_array(
     x: np.ndarray, ctype_data: str, ctype_size: str
 ) -> tuple[ffi.CData, ffi.CData]:
+    """Convert from Numpy array to C array.
+
+    Assumes that the input is correct. Otherwise, use np_asarray_c_double().
+
+    """
+    if not (x.flags.c_contiguous and x.flags.aligned):
+        raise TypeError("Expected a C ordered contiguous aligned array")
     size = ffi.cast(ctype_size, x.shape[0])
-    ctype_dtype = np.intc() if ctype_data == "int" else None
-    x = np.ascontiguousarray(x, dtype=ctype_dtype)
-    x = ffi.from_buffer(ctype_data + "[]", x)
-    return x, size
+    return ffi.from_buffer(ctype_data + "[]", x), size
 
 
-def np1d_to_double_array(
+def np1d_to_c_double_array(
     x: np.ndarray, ctype_size: str = "int"
 ) -> tuple[ffi.CData, ffi.CData]:
+    """Convert from Numpy array to C array.
+
+    Assumes that the input is correct. Otherwise, use np_asarray_c_double().
+
+    """
+    if not x.dtype == float:
+        raise TypeError("Expected a float64 array")
     return np1d_to_c_array(x, ctype_data="double", ctype_size=ctype_size)
 
 
-def np1d_to_int_array(
+def np1d_to_c_int_array(
     x: np.ndarray, ctype_size: str = "int"
 ) -> tuple[ffi.CData, ffi.CData]:
+    """Convert from Numpy array to C array.
+
+    Assumes that the input is correct. Otherwise, use np_asarray_c_int().
+
+    """
+    if not x.dtype == np.intc:
+        raise TypeError(f"Expected a {np.intc} array")
     return np1d_to_c_array(x, ctype_data="int", ctype_size=ctype_size)
 
 
@@ -88,3 +156,8 @@ def _get_seed_for_c(seed: int | np.random.Generator | None) -> ffi.CData:
     if not is_integer_value(seed):
         seed = np.random.default_rng(seed).integers(2**32 - 2, dtype=np.uint32)
     return ffi.cast("uint32_t", seed)
+
+
+def _parse_maximise(maximise: MaximiseType, nobj: int) -> NDArray[np.bool_]:
+    """Convert maximise array or single bool to ndarray format."""
+    return array_1d_of_length_n(maximise, nobj, name="maximise").astype(bool)

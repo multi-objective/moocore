@@ -1,8 +1,26 @@
+"""
+
+TODO:
+
+ - Matrix support. Example:
+
+   matrix = { "n_obj": [2,3,5], "datasets": ["ran1", "cliff"] }
+   include = [(10, "ran1")]
+   exclude = [(2, "cliff")]
+   bench=Bench(...)
+   bench.matrix(matrix=matrix, include=include, exclude=exclude)
+
+   bench.matrix() calls bench() and bench.plots() for each combination of values of the matrix.
+
+"""
+
 import importlib
 import pathlib
+import random
 import shutil
 import subprocess
 import timeit
+from datetime import datetime
 
 import cpuinfo
 import matplotlib.pyplot as plt
@@ -76,30 +94,47 @@ def get_package_version(package):
     return importlib.metadata.version(package)
 
 
-def check_float_values(a, b, what, n, name):
+def check_float_values(a, b, what, n, name, baseline):
     assert np.isclose(a, b), (
-        f"In {name}, maxrow={n}, {what}={b}  not equal to moocore={a}"
+        f"In {name}, maxrow={n}, {what}={b}  not equal to {baseline}={a}"
     )
 
 
-def check_array_equal(a, b, what, n, name):
-    np.testing.assert_equal(
+def check_array_equal(a, b, what, n, name, baseline):
+    # print(f"{datetime.now()}:{name}:{n}:{what}:check: |a|={len(a)} ({type(a)}), |b|={len(b)} ({type(b)})")
+    np.testing.assert_array_equal(
         a,
         b,
-        err_msg=f"In {name}, maxrow={n}, {what}={b}  not equal to moocore={a}",
+        err_msg=f"In {name}, maxrow={n}, {what}={b}  not equal to {baseline}={a}",
     )
 
 
-def check_float_vector(a, b, what, n, name):
+def check_float_vector(a, b, what, n, name, baseline):
     np.testing.assert_allclose(
         a,
         b,
-        err_msg=f"In {name}, maxrow={n}, {what}={b}  not equal to moocore={a}",
+        err_msg=f"In {name}, maxrow={n}, {what}={b}  not equal to {baseline}={a}",
     )
 
 
-def save2png(filename):
-    plt.savefig(filename)
+def check_bool_array_equal(a, b, what, n, name, baseline):
+    # print(
+    #     f"{datetime.now()}:{name}:{n}:{what}:check: |a|={len(a)} ({type(a)}), |b|={len(b)} ({type(b)})"
+    # )
+    a = np.asarray(a, dtype=bool)
+    b = np.asarray(b, dtype=bool)
+    np.testing.assert_array_equal(
+        a,
+        b,
+        err_msg=f"In {name}, maxrow={n}, {what}={b}  not equal to {baseline}={a}",
+        strict=True,
+    )
+
+
+def save2png(figure, filename):
+    figure.savefig(filename)
+    if not plt.isinteractive():
+        plt.close(figure)
     # Optimize with optipng if available.
     optipng = shutil.which("optipng")
     if optipng:
@@ -132,6 +167,7 @@ class Bench:
         max_time: float = 0,
         reps: int = 3,
         baseline: str = "moocore",
+        skip_check: set[str] | None = None,
     ):
         """
 
@@ -164,10 +200,25 @@ class Bench:
             self.values = None
             self.value_label = None
         self.setup = setup
+        if isinstance(setup, dict):
+            for key in setup:
+                if key not in bench:
+                    raise ValueError(
+                        f"key '{key}' in 'setup' is not in 'bench'"
+                    )
+
         self.check = check
         self.max_time = max_time
         self.reps = reps
         self.baseline = baseline
+        if baseline not in bench:
+            raise ValueError(f"baseline {baseline} is not in 'bench'")
+
+        self.skip_check = set() if skip_check is None else skip_check
+        if not self.skip_check.issubset(bench):
+            raise ValueError(
+                f"skip_check={self.skip_check} is not a subset of 'bench'"
+            )
 
     def keys(self):
         return self.bench.keys()
@@ -188,18 +239,19 @@ class Bench:
         if self.values is not None:
             self.values[what] += [value]
         if not quiet:
-            print(f"{self.name}:{_n}:{what}:{duration}")
+            print(f"{datetime.now()}:{self.name}:{_n}:{what}:{duration}")
         return value
 
     def bench_testcase(self, _n, *args, _algos=None, **kwargs):
-        assert _n in self.n
         if _algos is None:
-            _algos = self.keys()
+            _algos = list(self.keys())
+        random.shuffle(_algos)
 
-        # If setup is not a dictionary, it is called once before each value of n.
+        # If setup is not a dict, it is called once before each value of n.
         if self.setup and not isinstance(self.setup, dict):
             args, kwargs = _normalize(self.setup(*args, **kwargs))
 
+        assert _n in self.n
         quiet = len(self.n) > 100 and (_n & (_n - 1) != 0)
         values = {
             what: self.bench1(what, _n, *args, quiet=quiet, **kwargs)
@@ -208,15 +260,22 @@ class Bench:
         if self.check:
             a = values[self.baseline]
             for what, b in values.items():
-                if what == self.baseline:
+                if what == self.baseline or what in self.skip_check:
                     continue
-                self.check(a, b, what=what, n=_n, name=self.name)
+                self.check(
+                    a,
+                    b,
+                    what=what,
+                    n=_n,
+                    name=self.name,
+                    baseline=self.baseline,
+                )
 
         return values
 
     def __call__(self, get_testcase):
         """Run the benchmark for one testcase, that is, call get_testcase(n=_n) for _n in self.n"""
-        algos = self.keys()
+        algos = list(self.keys())
 
         # Remember where this particular call starts, since self.times and
         # self.values may already contain results from previous calls.
@@ -245,15 +304,15 @@ class Bench:
                 if self.values is not None:
                     self.values[what].extend([np.nan] * n_missing)
 
-    def normalise_times(self, what: dict | list):
+    def normalise_times(self, what: set | list):
         """Normalise times by dividing by each value of 'n'"""
         if isinstance(what, list):
-            what = {x: x for x in what}
+            what = set(what)
 
-        for k, v in what.items():
-            times_v = np.asarray(self.times[v])
+        for key in what:
+            times_v = np.asarray(self.times[key])
             n_exe = np.tile(self.n, len(times_v) // len(self.n))
-            self.times[k] = times_v / n_exe
+            self.times[key] = times_v / n_exe
 
     def plots(
         self,
@@ -264,6 +323,7 @@ class Bench:
         relative=False,
         xlabel="n",
         show_ci=False,
+        ylim=None,
     ):
         """Plots the results after running the benchmark one or more times.
 
@@ -273,7 +333,7 @@ class Bench:
         logx = "x" in log
         logy = "y" in log
 
-        def single_plot(results, ylabel, file_suffix):
+        def single_plot(results, ylabel, file_suffix, ylim=None):
             """Summarise and plot a set of benchmark results."""
             lengths = {what: len(values) for what, values in results.items()}
             if len(set(lengths.values())) != 1:
@@ -338,6 +398,7 @@ class Bench:
                 title="",
                 ylabel=ylabel,
                 xlabel=xlabel,
+                ylim=ylim,
             )
 
             if logx:
@@ -369,10 +430,17 @@ class Bench:
 
             plt.title(f"({self.cpu_model})", fontsize=10)
             plt.suptitle(f"{title} for {self.name}", fontsize=12)
-            save2png(f"{file_prefix}_bench-{self.name}-{file_suffix}.png")
+            save2png(
+                ax.figure, f"{file_prefix}_bench-{self.name}-{file_suffix}.png"
+            )
 
         # CPU times.
-        single_plot(self.times, ylabel="CPU time (seconds)", file_suffix="time")
+        single_plot(
+            self.times,
+            ylabel="CPU time (seconds)",
+            file_suffix="time",
+            ylim=ylim,
+        )
 
         # Relative CPU times.
         if relative and self.baseline in self.keys():
