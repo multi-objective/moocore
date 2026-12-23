@@ -337,9 +337,9 @@ def _generate_total_dominance_chain(
 ) -> np.ndarray:
     """Generate a total dominance chain."""
     x = _generate_within_hypercube(n, d, rng)
-    x.sort(axis=0)
+    x.sort(axis=0)  # numpy >= 2.5 support descending=True
     if dominates_previous:
-        return x[::-1]
+        return x[::-1]  # This returns a view.
     return x
 
 
@@ -383,18 +383,18 @@ def generate_sequence(
         Method used to generate the point sequence. See the Notes below for more details.
     seed :
         ${random_seed}
-    integer:
+    integer :
         If ``True``, return integer-valued points.
-    n_rep:
+    n_rep :
         If non-zero, then repeat the generated sequence so that the output will have ``n_rep`` rows. If ``0 < n_rep <= n``, raise ``ValueError``.
     ndsort :
         Whether points are sorted according to Pareto rank (``1``), sorted in reverse (``-1``) or not sorted at all (``0``).
-    c_value:
+    c_value :
        Parameter of ``method="glas2017``. It controls the probability of a
        dominated point appearing earlier in the sequence than a nondominated
        one, with ``c = 1`` giving equal probability, ``c > 1`` increasing the
        probability of dominated points and ``c < 1`` increasing the probability of nondominated ones.
-    r_min:
+    r_min :
        Minimum distance to the origin (``method="sphere`` only).
 
 
