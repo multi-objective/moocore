@@ -10,6 +10,20 @@ SITE_CONFIG = json.loads(
 )
 BASE = SITE_CONFIG["html_site_root"]
 
+REDIRECT_HTML = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="refresh" content="0; url=stable/">
+  <link rel="canonical" href="stable/">
+  <title>Redirecting to stable documentation</title>
+</head>
+<body>
+  <p>Redirecting to <a href="stable/">stable documentation</a>.</p>
+</body>
+</html>
+"""
+
 
 def load_existing_versions() -> list[dict]:
     """Load existing version entries from gh-pages."""
@@ -42,7 +56,10 @@ def update_versions(version: str) -> None:
         for item in data:
             if isinstance(item, dict):
                 item.pop("preferred", None)
-                if item.get("url") == f"{base}stable/" and item.get("version"):
+                if item.get("version") and (
+                    item.get("url", "").endswith("/stable/")
+                    or item.get("name", "").endswith(" (stable)")
+                ):
                     item["name"] = item["version"]
                     item["url"] = f"{base}{item['version']}/"
 
@@ -58,6 +75,12 @@ def update_versions(version: str) -> None:
     with (out_dir / "versions.json").open("w", encoding="utf-8") as f:
         json.dump(updated, f, indent=2)
         f.write("\n")
+
+    has_stable = any(
+        isinstance(item, dict) and item.get("preferred") for item in updated
+    )
+    if has_stable:
+        (out_dir / "index.html").write_text(REDIRECT_HTML, encoding="utf-8")
 
 
 def main() -> None:
