@@ -30,6 +30,7 @@ TAGS
 ^man-roxygen
 ^pkgdown
 ^src/libmoocore/Hypervolume_MEX.c
+^src/libmoocore/doc$
 ^svn_version
 ^testing
 ^v2
