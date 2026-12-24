@@ -74,9 +74,10 @@ C API reference
 
 The [C API reference](https://multi-objective.github.io/moocore/c/) documents the exported declarations.
 
-Install [Doxygen](https://www.doxygen.nl/download.html) and build the reference from the repository root.
+Install [Doxygen](https://www.doxygen.nl/download.html) and the Python packages that render the pages. Then build the reference from the repository root.
 
 ```bash
+python3 -m pip install "sphinx>=9" breathe "pydata-sphinx-theme>=0.16"
 make -C c docs
 ```
 
