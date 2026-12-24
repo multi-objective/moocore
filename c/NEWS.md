@@ -11,6 +11,14 @@
  * avl_tiny.h: Delete.
  * whv.c (rect_weighted_hv2d): Do not modify the input rectangles.
  * pareto_rank3d.h: New O(n log n log k) algorithm.
+ * common.h (moocore_malloc): Stop with an error if the requested size
+   overflows `size_t` using `ckd_mul()` (#11).
+   (moocore_calloc, moocore_realloc, moocore_malloc_flex, MOOCORE_MALLOC_SIZE,
+   MOOCORE_CALLOC, MOOCORE_REALLOC, MOOCORE_REALLOC_SIZE,
+   MOOCORE_MALLOC_FLEX): New.
+   Replace unchecked calls to malloc(), calloc() and realloc() by these
+   wrappers, except where callers already return an error code
+   (hv_inex_list() and the UnboundedArchive implementation).
 
 
 ## 0.19.2

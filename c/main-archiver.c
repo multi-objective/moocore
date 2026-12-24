@@ -102,7 +102,7 @@ read_and_archive(FILE * input)
                 total_points,
                 archive_unique_size(archive));
     }
-    double * z_list = malloc(sizeof(*z_list) * dim * total_points);
+    double * z_list = MOOCORE_MALLOC_SIZE(total_points, dim * sizeof(*z_list));
     archive_get_contents(archive, z_list, NULL);
     // FIXME: Add an option to sort the output.
     int n_points = (int) total_points;

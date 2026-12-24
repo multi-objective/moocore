@@ -177,7 +177,7 @@ pareto_rank_3d(int * restrict rank, const double * restrict points, size_t size)
     memset(rank, 0, sizeof(*rank) * size);
 
     const double **p = generate_row_pointers_asc_rev_3d(points, size);
-    avl2d_node_t *pool = malloc(size * (sizeof(*pool) + sizeof(avl2d_node_t *)));
+    avl2d_node_t *pool = MOOCORE_MALLOC_SIZE(size, sizeof(*pool) + sizeof(avl2d_node_t *));
     avl2d_node_t **front = (void *)(pool + size);
 
     // The first sorted point is nondominated and seeds front zero.

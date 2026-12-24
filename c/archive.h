@@ -28,10 +28,9 @@ typedef struct UnboundedArchive {
 static inline UnboundedArchive *
 archive_new(enum unbounded_archive_type_t type)
 {
-    UnboundedArchive * arch = malloc(sizeof(*arch));
+    UnboundedArchive * arch = MOOCORE_MALLOC(1, *arch);
     arch->archive_type = type;
     return arch;
-
 }
 static inline UnboundedArchive *
 archive_ndtree_new(dimension_t dim, NDTreeConfig config, bool keep_duplicates, bool x_is_null)
