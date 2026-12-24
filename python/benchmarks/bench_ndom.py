@@ -5,7 +5,7 @@ This example benchmarks the hypervolume implementation in ``moocore`` against ot
 
 """
 
-import gc
+import time
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -20,7 +20,7 @@ from desdeo.tools.non_dominated_sorting import (
 from fast_pareto import is_pareto_front as fast_pareto_is_pf
 from optuna.study._multi_objective import _is_pareto_front as optuna_is_pf
 
-## paretobench is always slower than botorch, too slower for benchmarking.
+## paretobench is always slower than botorch, too slow for benchmarking.
 # import paretobench
 from paretoset import paretoset
 from patatune.util import get_dominated as patatune_get_dominated
@@ -30,20 +30,29 @@ import moocore
 # See https://github.com/multi-objective/testsuite/tree/main/data
 files = {
     # range are the (start, stop, num) parameters for np.geomspace()
-    "test2D-200k": {"file": "test2D-200k.inp.xz", "range": (1000, 50_000, 10)},
-    "ran3d-40k": {"file": "ran.40000pts.3d.1.xz", "range": (1000, 40_000, 10)},
-    "sphere-4d": {
-        "generate": (25_000, 4, "sphere", 42),
-        "range": (500, 25_000, 10),
+    "test2D-200k": {"file": "test2D-200k.inp.xz", "range": (100, 50_000, 10)},
+    "cube-2d": {"sequence": (2, "cube"), "range": (100, 50_000, 10)},
+    "dominates-prev-2d": {
+        "sequence": (2, "each-dominates-previous"),
+        "range": (100, 50_000, 10),
     },
-    "convex-4d": {
-        "generate": (25_000, 4, "convex-sphere", 42),
-        "range": (500, 25_000, 10),
+    "dominates-next-2d": {
+        "sequence": (2, "each-dominates-next"),
+        "range": (100, 50_000, 10),
     },
-    "sphere-5d": {
-        "generate": (20_000, 5, "sphere", 42),
-        "range": (100, 20_000, 10),
+    "ran3d-40k": {"file": "ran.40000pts.3d.1.xz", "range": (100, 40_000, 10)},
+    "cube-3d": {"sequence": (3, "cube"), "range": (100, 40_000, 10)},
+    "dominates-prev-3d": {
+        "sequence": (3, "each-dominates-previous"),
+        "range": (100, 40_000, 10),
     },
+    "dominates-next-3d": {
+        "sequence": (3, "each-dominates-next"),
+        "range": (100, 40_000, 10),
+    },
+    "sphere-4d": {"ndset": (4, "sphere"), "range": (100, 20_000, 10)},
+    "convex-4d": {"ndset": (4, "convex-sphere"), "range": (100, 20_000, 10)},
+    "sphere-5d": {"ndset": (5, "sphere"), "range": (100, 20_000, 10)},
     "rmnk-10d": {
         "file": "rmnk_0.0_10_16_1_0_ref.txt.xz",
         "range": (100, 20_000, 10),
@@ -56,15 +65,30 @@ def bool2pos(x):
 
 
 def get_dataset(name):
-    if "generate" in files[name]:
-        n, d, method, seed = files[name]["generate"]
-        return moocore.generate_ndset(n, d, method=method, seed=seed)
-    return moocore.get_dataset(files[name]["file"])[:, :-1]
+    kwargs = {}
+    seed = 42
+    n = files[name]["range"][1]
+    if "ndset" in files[name]:
+        d, method = files[name]["ndset"]
+        return moocore.generate_ndset(n, d, method=method, seed=seed, **kwargs)
+    if "sequence" in files[name]:
+        d, method = files[name]["sequence"]
+        if name.startswith("cube-rep"):
+            rep = int(name.removeprefix("cube-rep").split("-")[0])
+            kwargs["n_rep"] = int(n)
+            n = n // rep
+        return moocore.generate_sequence(
+            n, d, method=method, seed=seed, **kwargs
+        )
+    if "file" in files[name]:
+        return moocore.get_dataset(files[name]["file"])[:, :-1]
+    return None
 
 
 # Exclude the conversion to torch from the timing.
-setup = {"botorch": lambda z: torch.from_numpy(z)}
+setup = {"botorch": lambda z: torch.from_numpy(np.ascontiguousarray(z))}
 
+start_time = time.time()
 title = "is_non_dominated(keep_weakly=True)"
 file_prefix = "wndom"
 
@@ -105,11 +129,10 @@ for name in names:
         setup=setup,
         bench=benchmarks,
         check=check_float_vector,
-        max_time=10,
+        max_time=1,
     )
 
     bench(lambda n: x[:n, :])  # noqa: B023
-    gc.collect()
     bench.plots(file_prefix=file_prefix, title=title, log="xy")
 
 
@@ -157,13 +180,14 @@ for name in names:
         setup=setup,
         bench=benchmarks,
         check=check_float_vector,
-        max_time=10,
+        max_time=1,
     )
 
     bench(lambda n: x[:n, :])  # noqa: B023
-    gc.collect()
     bench.plots(file_prefix=file_prefix, title=title, log="xy")
 
-# To not run interactively, use python3 -m bench_ndom (without .py)
-if "__file__" not in globals():  # Running interactively.
+elapsed_time = time.time() - start_time
+print(f"Total running time of the benchmark: {int(elapsed_time)}s")
+
+if plt.isinteractive():
     plt.show()
