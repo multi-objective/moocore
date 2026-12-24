@@ -244,9 +244,11 @@ $(OBJS): common.h gcc_attribs.h config.h maxminclamp.h
 shlibs: clean $(SHLIB) $(CXXSHLIB)
 
 DOXYGEN ?= doxygen
+SPHINXBUILD ?= sphinx-build
 .PHONY: docs
 docs:
 	$(DOXYGEN) Doxyfile
+	$(SPHINXBUILD) -W -b html -d docs/doctrees doc docs/html
 
 $(SHLIB): CFLAGS += $(SHLIB_CFLAGS)
 $(SHLIB): $(LIBHV_OBJS)

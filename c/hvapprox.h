@@ -28,9 +28,9 @@ MOOCORE_API double hv_approx_normal(
 /**
    Estimate hypervolume using Hua–Wang low-discrepancy directions.
 
-   Jingda Deng, Qingfu Zhang (2019). "Approximating Hypervolume and Hypervolume
-   Contributions Using Polar Coordinate". IEEE Transactions on Evolutionary
-   Computation, 23(5), 913–918. doi:10.1109/tevc.2019.2895108 .
+   Jingda Deng, Qingfu Zhang (2019).
+   "Approximating Hypervolume and Hypervolume Contributions Using Polar Coordinate".
+   IEEE Transactions on Evolutionary Computation, 23(5), 913–918. doi:10.1109/tevc.2019.2895108 .
    See hv_approx_normal() for the shared input parameters.
 */
 MOOCORE_API double hv_approx_hua_wang(
@@ -40,8 +40,9 @@ MOOCORE_API double hv_approx_hua_wang(
 /**
    Estimate hypervolume using Rphi+ low-discrepancy directions.
 
-   Manuel López-Ibáñez (2026). "Approximating the Hypervolume Indicator using
-   Fast Quasi-Random Low-Discrepancy Sequences".  Proceeding of the Genetic and
+   Manuel López-Ibáñez (2026).
+   "Approximating the Hypervolume Indicator using Fast Quasi-Random Low-Discrepancy Sequences".
+   Proceeding of the Genetic and
    Evolutionary Computation Conference, GECCO 2026.
    https://doi.org/10.1145/3795095.3805198
    See hv_approx_normal() for the shared input parameters.

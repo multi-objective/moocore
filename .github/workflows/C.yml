@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/C.yml'
       - 'c/Doxyfile'
+      - 'c/doc/**'
       - 'c/Make*'
       - 'c/*.mk'
       - 'c/*.[ch]p?p?'
@@ -15,6 +16,7 @@ on:
     paths:
       - '.github/workflows/C.yml'
       - 'c/Doxyfile'
+      - 'c/doc/**'
       - 'c/Make*'
       - 'c/*.mk'
       - 'c/*.[ch]p?p?'
@@ -159,6 +161,14 @@ jobs:
 
       - name: Install Doxygen
         run: sudo apt-get update && sudo apt-get install -y doxygen
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install the doc build requirements
+        run: python3 -m pip install "sphinx>=9" breathe "pydata-sphinx-theme>=0.16"
 
       - name: Build the C API reference
         env:
