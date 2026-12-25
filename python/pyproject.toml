@@ -92,6 +92,10 @@ Tracker = "https://github.com/multi-objective/moocore/issues"
 [tool.setuptools]
 package-dir = { "" = "src" }
 zip-safe = false
+[tool.setuptools.packages]
+# c/doc is reachable through the libmoocore symlink.
+find.where = [ "src" ]
+find.exclude = [ "moocore.libmoocore.doc*" ]
 [tool.setuptools.package-data]
 "*" = [ "*.c", "*.h" ]
 "moocore.data" = [ "*.10", "*.csv", "*.dat", "*.txt", "*.xz" ]
