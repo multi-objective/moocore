@@ -1929,6 +1929,8 @@ def eaf(
             "'sets' must have the same length as the number of rows of 'points'"
         )
 
+    # The C code expects points within a set to be contiguous.
+    points = points[np.argsort(sets, kind="stable")]
     _, cumsizes = np.unique(sets, return_counts=True)
     nsets = len(cumsizes)
     np.cumsum(cumsizes, out=cumsizes)

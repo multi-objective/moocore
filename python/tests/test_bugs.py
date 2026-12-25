@@ -76,3 +76,13 @@ def test_bug38():
         moocore.is_nondominated(x, maximise=False), [True, False]
     )
     assert_array_equal(moocore.is_nondominated(x, maximise=True), [False, True])
+
+
+def test_eaf_sets_not_contiguous():
+    """eaf() assumed that the rows of each set were contiguous."""
+    x = moocore.get_dataset("input1.dat")
+    order = np.random.default_rng(42).permutation(len(x))
+    assert_array_equal(
+        moocore.eaf(x[order, :-1], x[order, -1]),
+        moocore.eaf(x[:, :-1], x[:, -1]),
+    )
