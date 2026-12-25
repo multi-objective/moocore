@@ -8,14 +8,15 @@
 [![coverage][py-coverage-badge]][py-coverage-link]
 <!-- badges: end -->
 
-[ [**Homepage**][py-moocore-homepage] ]
+[ **Documentation** ([stable][py-moocore-homepage] | [dev][py-moocore-homepage-dev]) ]
 [ [**GitHub**][py-moocore-github] ]
 [ [**ClickPy Dashboard**](https://clickpy.clickhouse.com/dashboard/moocore) ]
 
 **Contributors:**
     [Manuel López-Ibáñez](https://lopez-ibanez.eu),
     Fergus Rooney,
-    [Lennart Schäpermeier](https://schaepermeier.github.io).
+    [Lennart Schäpermeier](https://schaepermeier.github.io),
+    Jonathan Fieldsend.
 
 ---------------------------------------
 
@@ -105,5 +106,6 @@ There is also a `moocore` package for R: https://multi-objective.github.io/mooco
 [py-coverage-link]: https://app.codecov.io/gh/multi-objective/moocore/tree/main/python
 [py-moocore-github]: https://github.com/multi-objective/moocore/tree/main/python#readme
 [py-moocore-homepage]: https://multi-objective.github.io/moocore/python
+[py-moocore-homepage-dev]: https://multi-objective.github.io/moocore/python/dev/
 [py-moocore-pypi]: https://pypi.org/project/moocore/
 [py-moocore-pypi-stats]: https://pypistats.org/packages/moocore
