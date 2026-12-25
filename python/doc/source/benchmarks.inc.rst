@@ -46,18 +46,18 @@ For 2D and 3D, the plots show that `moocore`_ is 10 times faster than `DESDEO`_ 
 
 |ndom_bench-test2D-200k| |ndom_bench-ran3d-40k|
 
-.. |ndom_bench-test2D-200k| image:: _static/bench/ndom_bench-test2D-200k-time.png
+.. |ndom_bench-test2D-200k| image:: bench/ndom_bench-test2D-200k-time.png
    :width: 49%
 
-.. |ndom_bench-ran3d-40k| image:: _static/bench/ndom_bench-ran3d-40k-time.png
+.. |ndom_bench-ran3d-40k| image:: bench/ndom_bench-ran3d-40k-time.png
    :width: 49%
 
 |wndom_bench-test2D-200k| |wndom_bench-ran3d-40k|
 
-.. |wndom_bench-test2D-200k| image:: _static/bench/wndom_bench-test2D-200k-time.png
+.. |wndom_bench-test2D-200k| image:: bench/wndom_bench-test2D-200k-time.png
    :width: 49%
 
-.. |wndom_bench-ran3d-40k| image:: _static/bench/wndom_bench-ran3d-40k-time.png
+.. |wndom_bench-ran3d-40k| image:: bench/wndom_bench-ran3d-40k-time.png
    :width: 49%
 
 
@@ -73,16 +73,16 @@ other packages, even for 10D.
 
 |wndom_bench-sphere-5d| |wndom_bench-rmnk-10d|
 
-.. |wndom_bench-sphere-4d| image:: _static/bench/wndom_bench-sphere-4d-time.png
+.. |wndom_bench-sphere-4d| image:: bench/wndom_bench-sphere-4d-time.png
    :width: 49%
 
-.. |wndom_bench-convex-4d| image:: _static/bench/wndom_bench-convex-4d-time.png
+.. |wndom_bench-convex-4d| image:: bench/wndom_bench-convex-4d-time.png
    :width: 49%
 
-.. |wndom_bench-sphere-5d| image:: _static/bench/wndom_bench-sphere-5d-time.png
+.. |wndom_bench-sphere-5d| image:: bench/wndom_bench-sphere-5d-time.png
    :width: 49%
 
-.. |wndom_bench-rmnk-10d| image:: _static/bench/wndom_bench-rmnk-10d-time.png
+.. |wndom_bench-rmnk-10d| image:: bench/wndom_bench-rmnk-10d-time.png
    :width: 49%
 
 
@@ -95,16 +95,16 @@ forced to remove duplicated points when using them.
 
 |ndom_bench-sphere-5d| |ndom_bench-rmnk-10d|
 
-.. |ndom_bench-sphere-4d| image:: _static/bench/ndom_bench-sphere-4d-time.png
+.. |ndom_bench-sphere-4d| image:: bench/ndom_bench-sphere-4d-time.png
    :width: 49%
 
-.. |ndom_bench-convex-4d| image:: _static/bench/ndom_bench-convex-4d-time.png
+.. |ndom_bench-convex-4d| image:: bench/ndom_bench-convex-4d-time.png
    :width: 49%
 
-.. |ndom_bench-sphere-5d| image:: _static/bench/ndom_bench-sphere-5d-time.png
+.. |ndom_bench-sphere-5d| image:: bench/ndom_bench-sphere-5d-time.png
    :width: 49%
 
-.. |ndom_bench-rmnk-10d| image:: _static/bench/ndom_bench-rmnk-10d-time.png
+.. |ndom_bench-rmnk-10d| image:: bench/ndom_bench-rmnk-10d-time.png
    :width: 49%
 
 
@@ -134,16 +134,16 @@ here because they take too long).
 |ndsort_bench-each-dominates-next-2d-time| |ndsort_bench-glas2017,c=1-2d-time|
 
 
-.. |ndsort_bench-each-dominates-next-2d-time| image:: _static/bench/ndsort_bench-each-dominates-next-2d-time.png
+.. |ndsort_bench-each-dominates-next-2d-time| image:: bench/ndsort_bench-each-dominates-next-2d-time.png
    :width: 49%
 
-.. |ndsort_bench-glas2017,c=1-2d-time| image:: _static/bench/ndsort_bench-glas2017,c=1-2d-time.png
+.. |ndsort_bench-glas2017,c=1-2d-time| image:: bench/ndsort_bench-glas2017,c=1-2d-time.png
    :width: 49%
 
-.. |ndsort_bench-hypercube-uniform-2d-time| image:: _static/bench/ndsort_bench-hypercube-uniform-2d-time.png
+.. |ndsort_bench-hypercube-uniform-2d-time| image:: bench/ndsort_bench-hypercube-uniform-2d-time.png
    :width: 49%
 
-.. |ndsort_bench-within-concave-sphere-2d-time| image:: _static/bench/ndsort_bench-within-concave-sphere-2d-time.png
+.. |ndsort_bench-within-concave-sphere-2d-time| image:: bench/ndsort_bench-within-concave-sphere-2d-time.png
    :width: 49%
 
 |ndsort_bench-hypercube-uniform-3d-time| |ndsort_bench-within-concave-sphere-3d-time|
@@ -151,16 +151,16 @@ here because they take too long).
 |ndsort_bench-each-dominates-next-3d-time| |ndsort_bench-glas2017,c=1-3d-time|
 
 
-.. |ndsort_bench-each-dominates-next-3d-time| image:: _static/bench/ndsort_bench-each-dominates-next-3d-time.png
+.. |ndsort_bench-each-dominates-next-3d-time| image:: bench/ndsort_bench-each-dominates-next-3d-time.png
    :width: 49%
 
-.. |ndsort_bench-glas2017,c=1-3d-time| image:: _static/bench/ndsort_bench-glas2017,c=1-3d-time.png
+.. |ndsort_bench-glas2017,c=1-3d-time| image:: bench/ndsort_bench-glas2017,c=1-3d-time.png
    :width: 49%
 
-.. |ndsort_bench-hypercube-uniform-3d-time| image:: _static/bench/ndsort_bench-hypercube-uniform-3d-time.png
+.. |ndsort_bench-hypercube-uniform-3d-time| image:: bench/ndsort_bench-hypercube-uniform-3d-time.png
    :width: 49%
 
-.. |ndsort_bench-within-concave-sphere-3d-time| image:: _static/bench/ndsort_bench-within-concave-sphere-3d-time.png
+.. |ndsort_bench-within-concave-sphere-3d-time| image:: bench/ndsort_bench-within-concave-sphere-3d-time.png
    :width: 49%
 
 
@@ -169,16 +169,16 @@ here because they take too long).
 |ndsort_bench-each-dominates-next-4d-time| |ndsort_bench-glas2017,c=1-4d-time|
 
 
-.. |ndsort_bench-each-dominates-next-4d-time| image:: _static/bench/ndsort_bench-each-dominates-next-4d-time.png
+.. |ndsort_bench-each-dominates-next-4d-time| image:: bench/ndsort_bench-each-dominates-next-4d-time.png
    :width: 49%
 
-.. |ndsort_bench-glas2017,c=1-4d-time| image:: _static/bench/ndsort_bench-glas2017,c=1-4d-time.png
+.. |ndsort_bench-glas2017,c=1-4d-time| image:: bench/ndsort_bench-glas2017,c=1-4d-time.png
    :width: 49%
 
-.. |ndsort_bench-hypercube-uniform-4d-time| image:: _static/bench/ndsort_bench-hypercube-uniform-4d-time.png
+.. |ndsort_bench-hypercube-uniform-4d-time| image:: bench/ndsort_bench-hypercube-uniform-4d-time.png
    :width: 49%
 
-.. |ndsort_bench-within-concave-sphere-4d-time| image:: _static/bench/ndsort_bench-within-concave-sphere-4d-time.png
+.. |ndsort_bench-within-concave-sphere-4d-time| image:: bench/ndsort_bench-within-concave-sphere-4d-time.png
    :width: 49%
 
 |ndsort_bench-hypercube-uniform-10d-time| |ndsort_bench-within-concave-sphere-10d-time|
@@ -186,16 +186,16 @@ here because they take too long).
 |ndsort_bench-each-dominates-next-10d-time| |ndsort_bench-glas2017,c=1-10d-time|
 
 
-.. |ndsort_bench-each-dominates-next-10d-time| image:: _static/bench/ndsort_bench-each-dominates-next-10d-time.png
+.. |ndsort_bench-each-dominates-next-10d-time| image:: bench/ndsort_bench-each-dominates-next-10d-time.png
    :width: 49%
 
-.. |ndsort_bench-glas2017,c=1-10d-time| image:: _static/bench/ndsort_bench-glas2017,c=1-10d-time.png
+.. |ndsort_bench-glas2017,c=1-10d-time| image:: bench/ndsort_bench-glas2017,c=1-10d-time.png
    :width: 49%
 
-.. |ndsort_bench-hypercube-uniform-10d-time| image:: _static/bench/ndsort_bench-hypercube-uniform-10d-time.png
+.. |ndsort_bench-hypercube-uniform-10d-time| image:: bench/ndsort_bench-hypercube-uniform-10d-time.png
    :width: 49%
 
-.. |ndsort_bench-within-concave-sphere-10d-time| image:: _static/bench/ndsort_bench-within-concave-sphere-10d-time.png
+.. |ndsort_bench-within-concave-sphere-10d-time| image:: bench/ndsort_bench-within-concave-sphere-10d-time.png
    :width: 49%
 
 
@@ -228,28 +228,28 @@ are tens of thousands of times slower** than `moocore`_.
 
 |hv_bench-DTLZLinearShape-6d| |hv_bench-concave-cliff-6d|
 
-.. |hv_bench-DTLZLinearShape-3d| image:: _static/bench/hv_bench-DTLZLinearShape.3d-time.png
+.. |hv_bench-DTLZLinearShape-3d| image:: bench/hv_bench-DTLZLinearShape.3d-time.png
    :width: 49%
 
-.. |hv_bench-DTLZLinearShape-4d| image:: _static/bench/hv_bench-DTLZLinearShape.4d-time.png
+.. |hv_bench-DTLZLinearShape-4d| image:: bench/hv_bench-DTLZLinearShape.4d-time.png
    :width: 49%
 
-.. |hv_bench-DTLZLinearShape-5d| image:: _static/bench/hv_bench-DTLZLinearShape.5d-time.png
+.. |hv_bench-DTLZLinearShape-5d| image:: bench/hv_bench-DTLZLinearShape.5d-time.png
    :width: 49%
 
-.. |hv_bench-DTLZLinearShape-6d| image:: _static/bench/hv_bench-DTLZLinearShape.6d-time.png
+.. |hv_bench-DTLZLinearShape-6d| image:: bench/hv_bench-DTLZLinearShape.6d-time.png
    :width: 49%
 
-.. |hv_bench-concave-cliff-3d| image:: _static/bench/hv_bench-concave-cliff-3d-time.png
+.. |hv_bench-concave-cliff-3d| image:: bench/hv_bench-concave-cliff-3d-time.png
    :width: 49%
 
-.. |hv_bench-concave-cliff-4d| image:: _static/bench/hv_bench-concave-cliff-4d-time.png
+.. |hv_bench-concave-cliff-4d| image:: bench/hv_bench-concave-cliff-4d-time.png
    :width: 49%
 
-.. |hv_bench-concave-cliff-5d| image:: _static/bench/hv_bench-concave-cliff-5d-time.png
+.. |hv_bench-concave-cliff-5d| image:: bench/hv_bench-concave-cliff-5d-time.png
    :width: 49%
 
-.. |hv_bench-concave-cliff-6d| image:: _static/bench/hv_bench-concave-cliff-6d-time.png
+.. |hv_bench-concave-cliff-6d| image:: bench/hv_bench-concave-cliff-6d-time.png
    :width: 49%
 
 .. _bench-hvapprox:
@@ -284,40 +284,40 @@ For such problems, method ``DZ2019-HW`` becomes significantly slower than
 
 |hvapprox_bench-DTLZSphereShape-10d-values| |hvapprox_bench-DTLZSphereShape-10d-time|
 
-.. |hvapprox_bench-DTLZSphereShape-6d-values| image:: _static/bench/hvapprox_bench-DTLZSphereShape.6d-values.png
+.. |hvapprox_bench-DTLZSphereShape-6d-values| image:: bench/hvapprox_bench-DTLZSphereShape.6d-values.png
    :width: 49%
 
-.. |hvapprox_bench-DTLZSphereShape-6d-time| image:: _static/bench/hvapprox_bench-DTLZSphereShape.6d-time.png
+.. |hvapprox_bench-DTLZSphereShape-6d-time| image:: bench/hvapprox_bench-DTLZSphereShape.6d-time.png
    :width: 49%
 
-.. |hvapprox_bench-DTLZLinearShape-6d-values| image:: _static/bench/hvapprox_bench-DTLZLinearShape.6d-values.png
+.. |hvapprox_bench-DTLZLinearShape-6d-values| image:: bench/hvapprox_bench-DTLZLinearShape.6d-values.png
    :width: 49%
 
-.. |hvapprox_bench-DTLZLinearShape-6d-time| image:: _static/bench/hvapprox_bench-DTLZLinearShape.6d-time.png
+.. |hvapprox_bench-DTLZLinearShape-6d-time| image:: bench/hvapprox_bench-DTLZLinearShape.6d-time.png
    :width: 49%
 
-.. |hvapprox_bench-ran-6d-values| image:: _static/bench/hvapprox_bench-ran.6d-values.png
+.. |hvapprox_bench-ran-6d-values| image:: bench/hvapprox_bench-ran.6d-values.png
    :width: 49%
 
-.. |hvapprox_bench-ran-6d-time| image:: _static/bench/hvapprox_bench-ran.6d-time.png
+.. |hvapprox_bench-ran-6d-time| image:: bench/hvapprox_bench-ran.6d-time.png
    :width: 49%
 
-.. |hvapprox_bench-DTLZLinearShape-9d-values| image:: _static/bench/hvapprox_bench-DTLZLinearShape.9d-values.png
+.. |hvapprox_bench-DTLZLinearShape-9d-values| image:: bench/hvapprox_bench-DTLZLinearShape.9d-values.png
    :width: 49%
 
-.. |hvapprox_bench-DTLZLinearShape-9d-time| image:: _static/bench/hvapprox_bench-DTLZLinearShape.9d-time.png
+.. |hvapprox_bench-DTLZLinearShape-9d-time| image:: bench/hvapprox_bench-DTLZLinearShape.9d-time.png
    :width: 49%
 
-.. |hvapprox_bench-ran-9d-values| image:: _static/bench/hvapprox_bench-ran.9d-values.png
+.. |hvapprox_bench-ran-9d-values| image:: bench/hvapprox_bench-ran.9d-values.png
    :width: 49%
 
-.. |hvapprox_bench-ran-9d-time| image:: _static/bench/hvapprox_bench-ran.9d-time.png
+.. |hvapprox_bench-ran-9d-time| image:: bench/hvapprox_bench-ran.9d-time.png
    :width: 49%
 
-.. |hvapprox_bench-DTLZSphereShape-10d-values| image:: _static/bench/hvapprox_bench-DTLZSphereShape.10d-values.png
+.. |hvapprox_bench-DTLZSphereShape-10d-values| image:: bench/hvapprox_bench-DTLZSphereShape.10d-values.png
    :width: 49%
 
-.. |hvapprox_bench-DTLZSphereShape-10d-time| image:: _static/bench/hvapprox_bench-DTLZSphereShape.10d-time.png
+.. |hvapprox_bench-DTLZSphereShape-10d-time| image:: bench/hvapprox_bench-DTLZSphereShape.10d-time.png
    :width: 49%
 
 
@@ -328,10 +328,10 @@ The following plots benchmark the speed of computing the :ref:`epsilon indicator
 
 |fig_eps_bench| |fig_igd_plus_bench|
 
-.. |fig_eps_bench| image:: _static/bench/eps_bench-rmnk_10D_random_search-time.png
+.. |fig_eps_bench| image:: bench/eps_bench-rmnk_10D_random_search-time.png
    :width: 48%
 
-.. |fig_igd_plus_bench| image:: _static/bench/igd_plus_bench-ran.1000pts.3d-time.png
+.. |fig_igd_plus_bench| image:: bench/igd_plus_bench-ran.1000pts.3d-time.png
    :width: 48%
 
 
