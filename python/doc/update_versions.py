@@ -68,8 +68,12 @@ def update_versions(version: str) -> None:
         for item in data
         if not (isinstance(item, dict) and item.get("version") == version)
     ]
-    updated.append(entry)
-
+    if version == "dev":
+        updated.insert(0, entry)
+    else:
+        insert_at = 1 if (updated and updated[0].get("version") == "dev") else 0
+        updated.insert(insert_at, entry) 
+        
     out_dir = Path("versions_meta")
     out_dir.mkdir(parents=True, exist_ok=True)
     with (out_dir / "versions.json").open("w", encoding="utf-8") as f:
