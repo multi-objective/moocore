@@ -107,6 +107,6 @@ jobs:
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           folder: artifact/main
-          target-folder: python
+          target-folder: python/dev
           single-commit: true
           clean: true

@@ -91,9 +91,6 @@ def test_UnboundedArchive_accessors(dim, monkeypatch):
 def test_UnboundedArchive_validation(monkeypatch):
     with pytest.raises(ValueError, match="'dim' cannot be smaller than 2"):
         moocore.UnboundedArchive(dim=1)
-    with pytest.raises(NotImplementedError, match="type of archive"):
-        moocore.UnboundedArchive(dim=float("nan"))
-
     with pytest.raises(ValueError, match="max_children"):
         moocore.UnboundedArchive(dim=3, max_children=255)
     with pytest.raises(ValueError, match="max_bucket_size"):

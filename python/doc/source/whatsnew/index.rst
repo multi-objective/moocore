@@ -17,6 +17,7 @@ Version 0.4.0
 - New archiving benchmarks :ref:`benchmarks_archiving`.
 - :func:`~moocore.whv_rect` and :func:`~moocore.total_whv_rect` no longer modify the input arrays ``points`` and ``rectangles`` (:issue:`8`).
 - :func:`~moocore.pareto_rank` now uses a :math:`O(n\log n\log k)` algorithm for 3D input instead of the naive :math:`O(k\cdot n\log n)`.
+- New unbounded nondominated sorted archive, :func:`~moocore.NDSortedArchive` using NDS-Forest.
 
 
 Version 0.3.2 (11/07/2026)

@@ -35,28 +35,28 @@ required by :func:`~moocore.filter_dominated` can be seen as an upper-bound.
 
 |unbarchive_add_bench-inverted-simplex-2d-time| |unbarchive_add_bench-within-concave-sphere-2d-time|
 
-.. |unbarchive_add_bench-glas2017,c=0.5-2d-time| image:: _static/bench/unbarchive_add_bench-glas2017,c=0.5-2d-time.png
+.. |unbarchive_add_bench-glas2017,c=0.5-2d-time| image:: bench/unbarchive_add_bench-glas2017,c=0.5-2d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-glas2017,c=2.0-2d-time| image:: _static/bench/unbarchive_add_bench-glas2017,c=2.0-2d-time.png
+.. |unbarchive_add_bench-glas2017,c=2.0-2d-time| image:: bench/unbarchive_add_bench-glas2017,c=2.0-2d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-inverted-simplex-2d-time| image:: _static/bench/unbarchive_add_bench-inverted-simplex-2d-time.png
+.. |unbarchive_add_bench-inverted-simplex-2d-time| image:: bench/unbarchive_add_bench-inverted-simplex-2d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-hypercube-uniform-2d-time| image:: _static/bench/unbarchive_add_bench-hypercube-uniform-2d-time.png
+.. |unbarchive_add_bench-hypercube-uniform-2d-time| image:: bench/unbarchive_add_bench-hypercube-uniform-2d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-hypercube-uniform-rep4-2d-time| image:: _static/bench/unbarchive_add_bench-hypercube-uniform-rep4-2d-time.png
+.. |unbarchive_add_bench-hypercube-uniform-rep4-2d-time| image:: bench/unbarchive_add_bench-hypercube-uniform-rep4-2d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-hypercube-ndsort=-1-2d-time| image:: _static/bench/unbarchive_add_bench-hypercube-ndsort=-1-2d-time.png
+.. |unbarchive_add_bench-hypercube-ndsort=-1-2d-time| image:: bench/unbarchive_add_bench-hypercube-ndsort=-1-2d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-hypercube-ndsort=1-2d-time| image:: _static/bench/unbarchive_add_bench-hypercube-ndsort=1-2d-time.png
+.. |unbarchive_add_bench-hypercube-ndsort=1-2d-time| image:: bench/unbarchive_add_bench-hypercube-ndsort=1-2d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-within-concave-sphere-2d-time| image:: _static/bench/unbarchive_add_bench-within-concave-sphere-2d-time.png
+.. |unbarchive_add_bench-within-concave-sphere-2d-time| image:: bench/unbarchive_add_bench-within-concave-sphere-2d-time.png
    :width: 49%
 
 
@@ -75,34 +75,34 @@ required by :func:`~moocore.filter_dominated` can be seen as an upper-bound.
 
 |unbarchive_add_bench-concave-cliff-3d-time| |unbarchive_add_bench-convex-cliff-3d-time|
 
-.. |unbarchive_add_bench-glas2017,c=0.5-3d-time| image:: _static/bench/unbarchive_add_bench-glas2017,c=0.5-3d-time.png
+.. |unbarchive_add_bench-glas2017,c=0.5-3d-time| image:: bench/unbarchive_add_bench-glas2017,c=0.5-3d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-glas2017,c=2.0-3d-time| image:: _static/bench/unbarchive_add_bench-glas2017,c=2.0-3d-time.png
+.. |unbarchive_add_bench-glas2017,c=2.0-3d-time| image:: bench/unbarchive_add_bench-glas2017,c=2.0-3d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-inverted-simplex-3d-time| image:: _static/bench/unbarchive_add_bench-inverted-simplex-3d-time.png
+.. |unbarchive_add_bench-inverted-simplex-3d-time| image:: bench/unbarchive_add_bench-inverted-simplex-3d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-hypercube-uniform-3d-time| image:: _static/bench/unbarchive_add_bench-hypercube-uniform-3d-time.png
+.. |unbarchive_add_bench-hypercube-uniform-3d-time| image:: bench/unbarchive_add_bench-hypercube-uniform-3d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-hypercube-uniform-rep4-3d-time| image:: _static/bench/unbarchive_add_bench-hypercube-uniform-rep4-3d-time.png
+.. |unbarchive_add_bench-hypercube-uniform-rep4-3d-time| image:: bench/unbarchive_add_bench-hypercube-uniform-rep4-3d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-hypercube-ndsort=-1-3d-time| image:: _static/bench/unbarchive_add_bench-hypercube-ndsort=-1-3d-time.png
+.. |unbarchive_add_bench-hypercube-ndsort=-1-3d-time| image:: bench/unbarchive_add_bench-hypercube-ndsort=-1-3d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-hypercube-ndsort=1-3d-time| image:: _static/bench/unbarchive_add_bench-hypercube-ndsort=1-3d-time.png
+.. |unbarchive_add_bench-hypercube-ndsort=1-3d-time| image:: bench/unbarchive_add_bench-hypercube-ndsort=1-3d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-within-concave-sphere-3d-time| image:: _static/bench/unbarchive_add_bench-within-concave-sphere-3d-time.png
+.. |unbarchive_add_bench-within-concave-sphere-3d-time| image:: bench/unbarchive_add_bench-within-concave-sphere-3d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-concave-cliff-3d-time| image:: _static/bench/unbarchive_add_bench-concave-cliff-3d-time.png
+.. |unbarchive_add_bench-concave-cliff-3d-time| image:: bench/unbarchive_add_bench-concave-cliff-3d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-convex-cliff-3d-time| image:: _static/bench/unbarchive_add_bench-convex-cliff-3d-time.png
+.. |unbarchive_add_bench-convex-cliff-3d-time| image:: bench/unbarchive_add_bench-convex-cliff-3d-time.png
    :width: 49%
 
 4D
@@ -118,34 +118,34 @@ required by :func:`~moocore.filter_dominated` can be seen as an upper-bound.
 
 |unbarchive_add_bench-concave-cliff-4d-time| |unbarchive_add_bench-convex-cliff-4d-time|
 
-.. |unbarchive_add_bench-glas2017,c=0.5-4d-time| image:: _static/bench/unbarchive_add_bench-glas2017,c=0.5-4d-time.png
+.. |unbarchive_add_bench-glas2017,c=0.5-4d-time| image:: bench/unbarchive_add_bench-glas2017,c=0.5-4d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-glas2017,c=2.0-4d-time| image:: _static/bench/unbarchive_add_bench-glas2017,c=2.0-4d-time.png
+.. |unbarchive_add_bench-glas2017,c=2.0-4d-time| image:: bench/unbarchive_add_bench-glas2017,c=2.0-4d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-inverted-simplex-4d-time| image:: _static/bench/unbarchive_add_bench-inverted-simplex-4d-time.png
+.. |unbarchive_add_bench-inverted-simplex-4d-time| image:: bench/unbarchive_add_bench-inverted-simplex-4d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-hypercube-uniform-4d-time| image:: _static/bench/unbarchive_add_bench-hypercube-uniform-4d-time.png
+.. |unbarchive_add_bench-hypercube-uniform-4d-time| image:: bench/unbarchive_add_bench-hypercube-uniform-4d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-hypercube-uniform-rep4-4d-time| image:: _static/bench/unbarchive_add_bench-hypercube-uniform-rep4-4d-time.png
+.. |unbarchive_add_bench-hypercube-uniform-rep4-4d-time| image:: bench/unbarchive_add_bench-hypercube-uniform-rep4-4d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-hypercube-ndsort=-1-4d-time| image:: _static/bench/unbarchive_add_bench-hypercube-ndsort=-1-4d-time.png
+.. |unbarchive_add_bench-hypercube-ndsort=-1-4d-time| image:: bench/unbarchive_add_bench-hypercube-ndsort=-1-4d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-hypercube-ndsort=1-4d-time| image:: _static/bench/unbarchive_add_bench-hypercube-ndsort=1-4d-time.png
+.. |unbarchive_add_bench-hypercube-ndsort=1-4d-time| image:: bench/unbarchive_add_bench-hypercube-ndsort=1-4d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-within-concave-sphere-4d-time| image:: _static/bench/unbarchive_add_bench-within-concave-sphere-4d-time.png
+.. |unbarchive_add_bench-within-concave-sphere-4d-time| image:: bench/unbarchive_add_bench-within-concave-sphere-4d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-concave-cliff-4d-time| image:: _static/bench/unbarchive_add_bench-concave-cliff-4d-time.png
+.. |unbarchive_add_bench-concave-cliff-4d-time| image:: bench/unbarchive_add_bench-concave-cliff-4d-time.png
    :width: 49%
 
-.. |unbarchive_add_bench-convex-cliff-4d-time| image:: _static/bench/unbarchive_add_bench-convex-cliff-4d-time.png
+.. |unbarchive_add_bench-convex-cliff-4d-time| image:: bench/unbarchive_add_bench-convex-cliff-4d-time.png
    :width: 49%
 
 
