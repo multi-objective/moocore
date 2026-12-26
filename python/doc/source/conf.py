@@ -9,6 +9,7 @@
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 import os
+import shutil
 import sys
 from datetime import date
 
@@ -272,7 +273,6 @@ try:
 except ImportError:
     plotly = None
 
-
 # From https://github.com/scikit-learn/scikit-learn/blob/main/doc/conf.py
 sphinx_gallery_conf = {
     "examples_dirs": "../../examples",
@@ -303,6 +303,9 @@ sphinx_gallery_conf = {
     "ignore_pattern": "_utils.py",
     "remove_config_comments": True,
     "matplotlib_animations": True,
+    "compress_images": ("images", "thumbnails")
+    if shutil.which("optipng")
+    else (),
     # "plot_gallery": "True",
     # "recommender": {"enable": True, "n_examples": 5, "min_df": 12},
 }

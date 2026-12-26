@@ -47,8 +47,11 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Install optipng
+        run: sudo apt -y install optipng
+
       - name: Set up Python 3.12
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
           cache: 'pip'
