@@ -1,0 +1,6 @@
+BaseNDSForest.n\_fronts
+=======================
+
+.. currentmodule:: moocore
+
+.. autoproperty:: BaseNDSForest.n_fronts

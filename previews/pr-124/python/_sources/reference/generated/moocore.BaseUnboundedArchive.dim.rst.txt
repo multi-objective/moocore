@@ -1,0 +1,6 @@
+BaseUnboundedArchive.dim
+========================
+
+.. currentmodule:: moocore
+
+.. autoproperty:: BaseUnboundedArchive.dim

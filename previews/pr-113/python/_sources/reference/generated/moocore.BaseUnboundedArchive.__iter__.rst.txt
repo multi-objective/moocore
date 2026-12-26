@@ -1,0 +1,6 @@
+BaseUnboundedArchive.\_\_iter\_\_
+=================================
+
+.. currentmodule:: moocore
+
+.. automethod:: BaseUnboundedArchive.__iter__

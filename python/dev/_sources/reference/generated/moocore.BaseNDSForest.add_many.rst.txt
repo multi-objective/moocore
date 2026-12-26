@@ -1,0 +1,6 @@
+BaseNDSForest.add\_many
+=======================
+
+.. currentmodule:: moocore
+
+.. automethod:: BaseNDSForest.add_many

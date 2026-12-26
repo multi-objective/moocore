@@ -1,0 +1,6 @@
+BaseNDSForest.get\_timings
+==========================
+
+.. currentmodule:: moocore
+
+.. automethod:: BaseNDSForest.get_timings

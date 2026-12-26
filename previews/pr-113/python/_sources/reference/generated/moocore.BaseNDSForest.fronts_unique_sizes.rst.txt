@@ -1,0 +1,6 @@
+BaseNDSForest.fronts\_unique\_sizes
+===================================
+
+.. currentmodule:: moocore
+
+.. automethod:: BaseNDSForest.fronts_unique_sizes

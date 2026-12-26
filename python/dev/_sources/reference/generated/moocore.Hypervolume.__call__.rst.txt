@@ -1,0 +1,6 @@
+Hypervolume.\_\_call\_\_
+========================
+
+.. currentmodule:: moocore
+
+.. automethod:: Hypervolume.__call__

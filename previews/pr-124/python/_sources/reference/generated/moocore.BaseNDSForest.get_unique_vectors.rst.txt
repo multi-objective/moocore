@@ -1,0 +1,6 @@
+BaseNDSForest.get\_unique\_vectors
+==================================
+
+.. currentmodule:: moocore
+
+.. automethod:: BaseNDSForest.get_unique_vectors

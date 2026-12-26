@@ -1,0 +1,6 @@
+BaseUnboundedArchive.dominated\_by
+==================================
+
+.. currentmodule:: moocore
+
+.. automethod:: BaseUnboundedArchive.dominated_by

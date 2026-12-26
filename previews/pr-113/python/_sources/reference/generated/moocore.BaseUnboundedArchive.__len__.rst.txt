@@ -1,0 +1,6 @@
+BaseUnboundedArchive.\_\_len\_\_
+================================
+
+.. currentmodule:: moocore
+
+.. automethod:: BaseUnboundedArchive.__len__

@@ -1,0 +1,6 @@
+BaseNDSForest.front\_dominated\_by
+==================================
+
+.. currentmodule:: moocore
+
+.. automethod:: BaseNDSForest.front_dominated_by

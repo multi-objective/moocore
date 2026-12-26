@@ -1,0 +1,6 @@
+BaseNDSForest.get\_x\_values
+============================
+
+.. currentmodule:: moocore
+
+.. automethod:: BaseNDSForest.get_x_values

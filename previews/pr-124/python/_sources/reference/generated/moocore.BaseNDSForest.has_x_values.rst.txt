@@ -1,0 +1,6 @@
+BaseNDSForest.has\_x\_values
+============================
+
+.. currentmodule:: moocore
+
+.. automethod:: BaseNDSForest.has_x_values
