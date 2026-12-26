@@ -3,6 +3,8 @@
 ## 0.20
 
  * radixsort.h, insort.h: New.
+ * nondominated.h: Use a dominance scan to reduce the number of rows sorted
+   in 2D and 3D (#32).
  * main-nondominated.c: Renamed from nondominated.c.
  * hv and hvapprox executables now use -U instead of -u for --union to be
    consistent with nondominated.

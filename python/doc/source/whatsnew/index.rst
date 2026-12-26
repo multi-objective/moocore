@@ -10,6 +10,9 @@ Version 0.4.0
 - Requires ``numpy>=2.1``.
 - :func:`~moocore.vorob_t` returns a :class:`~typing.NamedTuple` instead of a dictionary.
 - :func:`~moocore.is_nondominated` is up to 10x faster in some inputs thanks to a customized radixsort implementation.
+- :func:`~moocore.is_nondominated` and :func:`~moocore.filter_dominated` reduce
+  the number of rows sorted in 2D and 3D by scanning an initial set of points
+  for dominance (:issue:`32`).
 - New shapes ``"concave-cliff"`` and ``"convex-cliff"`` added to :func:`~moocore.generate_ndset`.
 - New function :func:`~moocore.generate_sequence` to generate sequences of dominated and nondominated points.
 - `pygmo <https://esa.github.io/pygmo2/>`_ is now included in the :ref:`bench-ndsort` and :ref:`bench-hv` benchmarks.
