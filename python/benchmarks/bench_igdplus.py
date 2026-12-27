@@ -43,14 +43,19 @@ for name in names:
         name=name,
         n=n,
         bench={
-            "moocore": lambda z: moocore.igd_plus(z, ref=ref),
+            "moocore": lambda z: moocore.igd_plus(z, ref=ref),  # noqa: B023
             "jMetalPy": jmetal_IGDplus(ref).compute,
-            "desdeo": lambda z: desdeo_igd_plus(z, reference_set=ref).igd_plus,
+            "desdeo": lambda z: (
+                desdeo_igd_plus(
+                    z,
+                    reference_set=ref,  # noqa: B023
+                ).igd_plus
+            ),
         },
         check=check_float_values,
     )
 
-    bench(lambda n: x[:n, :])
+    bench(lambda n: x[:n, :])  # noqa: B023
     bench.plots(file_prefix=file_prefix, log="xy", title=title)
 
 if "__file__" not in globals():  # Running interactively.

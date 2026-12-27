@@ -84,17 +84,20 @@ for name in names:
     n = get_range(len(x), *files[name]["range"])
 
     def setup(z):
-        return {"z": z, "exact": time_hv_exact(name, len(z), z, ref)}
+        return {"z": z, "exact": time_hv_exact(name, len(z), z, ref)}  # noqa: B023
 
     benchmarks = {
         "moocore DZ2019-MC": lambda z, exact: relerror(
-            exact, moocore.hv_approx(z, ref=ref, method="DZ2019-MC")
+            exact,
+            moocore.hv_approx(z, ref=ref, method="DZ2019-MC"),  # noqa: B023
         ),
         "moocore DZ2019-HW": lambda z, exact: relerror(
-            exact, moocore.hv_approx(z, ref=ref, method="DZ2019-HW")
+            exact,
+            moocore.hv_approx(z, ref=ref, method="DZ2019-HW"),  # noqa: B023
         ),
         "moocore Rphi-FWE+": lambda z, exact: relerror(
-            exact, moocore.hv_approx(z, ref=ref, method="Rphi-FWE+")
+            exact,
+            moocore.hv_approx(z, ref=ref, method="Rphi-FWE+"),  # noqa: B023
         ),
     }
     bench = Bench(
@@ -104,7 +107,7 @@ for name in names:
         bench=benchmarks,
         report_values="HV Relative Error",
     )
-    bench(lambda n: x[:n, :])
+    bench(lambda n: x[:n, :])  # noqa: B023
     bench.plots(file_prefix=file_prefix, title=title)
 
 if "__file__" not in globals():  # Running interactively.

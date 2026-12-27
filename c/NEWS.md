@@ -18,7 +18,7 @@
    MOOCORE_MALLOC_FLEX): New.
    Replace unchecked calls to malloc(), calloc() and realloc() by these
    wrappers, except where callers already return an error code
-   (hv_inex_list() and the UnboundedArchive implementation).
+   (hv_inex_list() and the archive implementations).
 
 
 ## 0.19.2

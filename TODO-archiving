@@ -12,3 +12,9 @@
 
  - [ ] Hypervolume archiver
  - [ ] MGA
+
+# NDS Forest
+
+ - [ ] Add stats to Treap
+ - [ ] Bounded version.
+ - [ ] Delete points from the last front.

@@ -11,10 +11,12 @@ html {
   padding: 30px 10px 20px 10px;
 }
 
-.intro-card .sd-card-img-top {
+.intro-card .intro-card-icon {
+  display: block;
   margin: 10px;
-  height: 52px;
-  background: none !important;
+  font-size: 52px;
+  line-height: 52px;
+  text-align: center;
 }
 
 /* https://sphinx-gallery.github.io/stable/advanced.html#using-sphinx-gallery-sidebar-components */

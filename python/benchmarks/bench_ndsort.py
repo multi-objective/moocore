@@ -78,7 +78,7 @@ for n_obj, name in itertools.product(n_objs, names):
         check=check_array_equal,
     )
 
-    bench(lambda n: x[:n, :])
+    bench(lambda n: x[:n, :])  # noqa: B023
     bench.plots(file_prefix=file_prefix, title=title, log="xy")
 
 if "__file__" not in globals():  # Running interactively.

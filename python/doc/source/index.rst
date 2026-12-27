@@ -24,12 +24,14 @@ moocore: Core Algorithms for Multi-Objective Optimization
 
 This webpage documents the ``moocore`` Python package. There is also a  `moocore R package <https://multi-objective.github.io/moocore/r>`_.
 
-The goal of the **moocore** project (https://github.com/multi-objective/moocore/) is to collect and document fast implementations of core mathematical functions and algorithms for multi-objective optimization and make them available to different programming languages via similar interfaces. These functions include:
+The goal of the **moocore** project (https://github.com/multi-objective/moocore/) is to collect and document fast implementations of core mathematical functions and algorithms for multi-objective optimization and make them available to different programming languages via similar interfaces. These functions and algorithms include:
 
 * :ref:`Generate and transform nondominated sets <read_generate_transform_sets>`.
 * :ref:`Identify and filter dominated vectors <identifying_and_filtering_dominated_vectors>`.
 * :ref:`Quality metrics <unary_quality_metrics>` such as (weighted) hypervolume, epsilon, IGD+, (exact) R2, etc.
 * :ref:`Computation of the Empirical Attainment Function <empirical_attainment_function>`. The empirical attainment function (EAF) describes the probabilistic distribution of the outcomes obtained by a stochastic algorithm in the objective space.
+* :ref:`Archivers <archiving>` that allow efficiently storing a nondominated set, or sorted nondominated sets, from points given one-by-one as a sequence.
+
 
 Most critical functionality is implemented in C, with the R and Python packages providing convenient interfaces to the C code.
 
@@ -37,14 +39,14 @@ Most critical functionality is implemented in C, with the R and Python packages 
 differences, multi-objective optimization, bi-objective optimization,
 performance measures, performance assessment
 
+.. role:: intro-card-icon
+
 .. grid:: 2
     :gutter: 4
     :padding: 2 2 0 0
     :class-container: sd-text-center
 
-
-    .. grid-item-card:: API Reference
-        :img-top: _static/index_user_guide.svg
+    .. grid-item-card:: :intro-card-icon:`📖` API Reference
         :class-card: intro-card
         :shadow: md
         :link: api_reference
@@ -53,14 +55,29 @@ performance measures, performance assessment
         The reference guide contains a detailed description of the functions,
         modules, and objects.
 
-    .. grid-item-card:: Examples
-        :img-top: _static/index_getting_started.svg
+    .. grid-item-card:: :intro-card-icon:`🎓` Examples
         :class-card: intro-card
         :shadow: md
         :link: auto_examples
         :link-type: ref
 
         Detailed examples and tutorials.
+
+    .. grid-item-card:: :intro-card-icon:`⏱️` Benchmarks
+        :class-card: intro-card
+        :shadow: md
+        :link: benchmarks
+        :link-type: ref
+
+        Performance benchmarks and comparisons.
+
+    .. grid-item-card:: :intro-card-icon:`❤️` Contribute
+        :class-card: intro-card
+        :shadow: md
+        :link: contribute
+        :link-type: ref
+
+        Learn how to contribute to the project.
 
 .. include:: benchmarks.inc.rst
 

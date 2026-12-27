@@ -108,7 +108,7 @@ for name in names:
         max_time=10,
     )
 
-    bench(lambda n: x[:n, :])
+    bench(lambda n: x[:n, :])  # noqa: B023
     gc.collect()
     bench.plots(file_prefix=file_prefix, title=title, log="xy")
 
@@ -160,7 +160,7 @@ for name in names:
         max_time=10,
     )
 
-    bench(lambda n: x[:n, :])
+    bench(lambda n: x[:n, :])  # noqa: B023
     gc.collect()
     bench.plots(file_prefix=file_prefix, title=title, log="xy")
 

@@ -1,5 +1,22 @@
+"""
+
+TODO:
+
+ - Matrix support. Example:
+
+   matrix = { "n_obj": [2,3,5], "datasets": ["ran1", "cliff"] }
+   include = [(10, "ran1")]
+   exclude = [(2, "cliff")]
+   bench=Bench(...)
+   bench.matrix(matrix=matrix, include=include, exclude=exclude)
+
+   bench.matrix() calls bench() and bench.plots() for each combination of values of the matrix.
+
+"""
+
 import importlib
 import pathlib
+import random
 import shutil
 import subprocess
 import timeit
@@ -114,8 +131,10 @@ def check_bool_array_equal(a, b, what, n, name, baseline):
     )
 
 
-def save2png(filename):
-    plt.savefig(filename)
+def save2png(figure, filename):
+    figure.savefig(filename)
+    if not plt.isinteractive():
+        plt.close(figure)
     # Optimize with optipng if available.
     optipng = shutil.which("optipng")
     if optipng:
@@ -224,14 +243,15 @@ class Bench:
         return value
 
     def bench_testcase(self, _n, *args, _algos=None, **kwargs):
-        assert _n in self.n
         if _algos is None:
-            _algos = self.keys()
+            _algos = list(self.keys())
+        random.shuffle(_algos)
 
-        # If setup is not a dictionary, it is called once before each value of n.
+        # If setup is not a dict, it is called once before each value of n.
         if self.setup and not isinstance(self.setup, dict):
             args, kwargs = _normalize(self.setup(*args, **kwargs))
 
+        assert _n in self.n
         quiet = len(self.n) > 100 and (_n & (_n - 1) != 0)
         values = {
             what: self.bench1(what, _n, *args, quiet=quiet, **kwargs)
@@ -255,7 +275,7 @@ class Bench:
 
     def __call__(self, get_testcase):
         """Run the benchmark for one testcase, that is, call get_testcase(n=_n) for _n in self.n"""
-        algos = self.keys()
+        algos = list(self.keys())
 
         # Remember where this particular call starts, since self.times and
         # self.values may already contain results from previous calls.
@@ -303,6 +323,7 @@ class Bench:
         relative=False,
         xlabel="n",
         show_ci=False,
+        ylim=None,
     ):
         """Plots the results after running the benchmark one or more times.
 
@@ -312,7 +333,7 @@ class Bench:
         logx = "x" in log
         logy = "y" in log
 
-        def single_plot(results, ylabel, file_suffix):
+        def single_plot(results, ylabel, file_suffix, ylim=None):
             """Summarise and plot a set of benchmark results."""
             lengths = {what: len(values) for what, values in results.items()}
             if len(set(lengths.values())) != 1:
@@ -377,6 +398,7 @@ class Bench:
                 title="",
                 ylabel=ylabel,
                 xlabel=xlabel,
+                ylim=ylim,
             )
 
             if logx:
@@ -408,10 +430,17 @@ class Bench:
 
             plt.title(f"({self.cpu_model})", fontsize=10)
             plt.suptitle(f"{title} for {self.name}", fontsize=12)
-            save2png(f"{file_prefix}_bench-{self.name}-{file_suffix}.png")
+            save2png(
+                ax.figure, f"{file_prefix}_bench-{self.name}-{file_suffix}.png"
+            )
 
         # CPU times.
-        single_plot(self.times, ylabel="CPU time (seconds)", file_suffix="time")
+        single_plot(
+            self.times,
+            ylabel="CPU time (seconds)",
+            file_suffix="time",
+            ylim=ylim,
+        )
 
         # Relative CPU times.
         if relative and self.baseline in self.keys():
