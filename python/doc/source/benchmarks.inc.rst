@@ -42,23 +42,29 @@ Identifying nondominated points
 
 The following plots compare the speed of finding nondominated solutions, equivalent to :func:`moocore.is_nondominated`. We test both ``keep_weakly=False`` (the default) and ``keep_weakly=True``. The former is only supported by `BoTorch`_ and `paretoset`_. Thus, for the purpose of benchmarking the other packages with ``keep_weakly=False``, we remove duplicated points from the data and exclude this time from the results. This makes all packages, except `moocore`_, `BoTorch`_ and `paretoset`_, seem faster than they actually are, because the user is forced to remove duplicated points when using them.
 
-For 2D and 3D, the plots show that `moocore`_ is 10 times faster than `DESDEO`_ and `paretoset`_ and 100-1000 times faster than the other packages. `fast-pareto`_ claims to implement a :math:`O(n\log n)` algorithm for 3D, but the benchmarks below indicate a :math:`O(n^2)` complexity, similar to other packages and significantly slower than `moocore`_.
+Benchmarks ``'cube'``, ``'dominates-next'``, and ``'dominates-prev'`` are generated using :func:`moocore.generate_sequence`, thus they contain far fewer nondominated points than the value shown in the x-axis, with the rest being dominated.  Such datasets benefit algorithms that are not bounded by sorting, because they can remove many dominated points in :math:`O(n)` time.
 
-|ndom_bench-test2D-200k| |ndom_bench-ran3d-40k|
+For 2D and 3D, the plots show that `moocore`_ is 10 times faster than `DESDEO`_ and `paretoset`_ and 100-1000 times faster than the other packages.
+`fast-pareto`_ claims to implement a :math:`O(n\log n)` algorithm for 3D, but the benchmarks below indicate a :math:`O(n^2)` complexity, similar to other packages and significantly slower than `moocore`_.
 
-.. |ndom_bench-test2D-200k| image:: bench/ndom_bench-test2D-200k-time.png
-   :width: 49%
 
-.. |ndom_bench-ran3d-40k| image:: bench/ndom_bench-ran3d-40k-time.png
-   :width: 49%
+|ndom_bench-test2D-200k| |wndom_bench-test2D-200k|
 
-|wndom_bench-test2D-200k| |wndom_bench-ran3d-40k|
+|ndom_bench-cube-2d| |wndom_bench-cube-2d|
 
-.. |wndom_bench-test2D-200k| image:: bench/wndom_bench-test2D-200k-time.png
-   :width: 49%
+|ndom_bench-dominates-next-2d| |wndom_bench-dominates-next-2d|
 
-.. |wndom_bench-ran3d-40k| image:: bench/wndom_bench-ran3d-40k-time.png
-   :width: 49%
+|ndom_bench-dominates-prev-2d| |wndom_bench-dominates-prev-2d|
+
+|ndom_bench-ran3d-40k| |wndom_bench-ran3d-40k|
+
+|ndom_bench-cube-3d| |wndom_bench-cube-3d|
+
+|ndom_bench-concave-cliff-3d| |wndom_bench-concave-cliff-3d|
+
+|ndom_bench-dominates-next-3d| |wndom_bench-dominates-next-3d|
+
+|ndom_bench-dominates-prev-3d| |wndom_bench-dominates-prev-3d|
 
 
 For dimensions larger than 3, :func:`moocore.is_nondominated` uses the
@@ -69,14 +75,94 @@ almost 100 times slower than `moocore`_.  The following plots with
 ``keep_weakly=True`` show that `moocore`_ is at least 10 times faster than the
 other packages, even for 10D.
 
-|wndom_bench-sphere-4d| |wndom_bench-convex-4d|
+|wndom_bench-sphere-4d| |wndom_bench-concave-cliff-4d|
 
 |wndom_bench-sphere-5d| |wndom_bench-rmnk-10d|
+
+
+
+
+
+Similar results are obtained with ``keep_weakly=False``, however, this setting
+is only supported by `moocore`_, `BoTorch`_ and `paretoset`_, thus the other
+packages are actually slower to use than reported here, because the user is
+forced to remove duplicated points when using them.
+
+|ndom_bench-sphere-4d| |ndom_bench-concave-cliff-4d|
+
+|ndom_bench-sphere-5d| |ndom_bench-rmnk-10d|
+
+
+.. |ndom_bench-test2D-200k| image:: bench/ndom_bench-test2D-200k-time.png
+   :width: 49%
+
+.. |ndom_bench-cube-2d| image:: bench/ndom_bench-cube-2d-time.png
+   :width: 49%
+
+.. |ndom_bench-dominates-next-2d| image:: bench/ndom_bench-dominates-next-2d-time.png
+   :width: 49%
+
+.. |ndom_bench-dominates-prev-2d| image:: bench/ndom_bench-dominates-prev-2d-time.png
+   :width: 49%
+
+.. |ndom_bench-ran3d-40k| image:: bench/ndom_bench-ran3d-40k-time.png
+   :width: 49%
+
+.. |ndom_bench-cube-3d| image:: bench/ndom_bench-cube-3d-time.png
+   :width: 49%
+
+.. |ndom_bench-concave-cliff-3d| image:: bench/ndom_bench-concave-cliff-3d-time.png
+   :width: 49%
+
+.. |ndom_bench-dominates-next-3d| image:: bench/ndom_bench-dominates-next-3d-time.png
+   :width: 49%
+
+.. |ndom_bench-dominates-prev-3d| image:: bench/ndom_bench-dominates-prev-3d-time.png
+   :width: 49%
+
+.. |ndom_bench-sphere-4d| image:: bench/ndom_bench-sphere-4d-time.png
+   :width: 49%
+
+.. |ndom_bench-concave-cliff-4d| image:: bench/ndom_bench-concave-cliff-4d-time.png
+   :width: 49%
+
+.. |ndom_bench-sphere-5d| image:: bench/ndom_bench-sphere-5d-time.png
+   :width: 49%
+
+.. |ndom_bench-rmnk-10d| image:: bench/ndom_bench-rmnk-10d-time.png
+   :width: 49%
+
+.. |wndom_bench-test2D-200k| image:: bench/wndom_bench-test2D-200k-time.png
+   :width: 49%
+
+.. |wndom_bench-cube-2d| image:: bench/wndom_bench-cube-2d-time.png
+   :width: 49%
+
+.. |wndom_bench-dominates-next-2d| image:: bench/wndom_bench-dominates-next-2d-time.png
+   :width: 49%
+
+.. |wndom_bench-dominates-prev-2d| image:: bench/wndom_bench-dominates-prev-2d-time.png
+   :width: 49%
+
+.. |wndom_bench-ran3d-40k| image:: bench/wndom_bench-ran3d-40k-time.png
+   :width: 49%
+
+.. |wndom_bench-cube-3d| image:: bench/wndom_bench-cube-3d-time.png
+   :width: 49%
+
+.. |wndom_bench-concave-cliff-3d| image:: bench/wndom_bench-concave-cliff-3d-time.png
+   :width: 49%
+
+.. |wndom_bench-dominates-next-3d| image:: bench/wndom_bench-dominates-next-3d-time.png
+   :width: 49%
+
+.. |wndom_bench-dominates-prev-3d| image:: bench/wndom_bench-dominates-prev-3d-time.png
+   :width: 49%
 
 .. |wndom_bench-sphere-4d| image:: bench/wndom_bench-sphere-4d-time.png
    :width: 49%
 
-.. |wndom_bench-convex-4d| image:: bench/wndom_bench-convex-4d-time.png
+.. |wndom_bench-concave-cliff-4d| image:: bench/wndom_bench-concave-cliff-4d-time.png
    :width: 49%
 
 .. |wndom_bench-sphere-5d| image:: bench/wndom_bench-sphere-5d-time.png
@@ -85,27 +171,6 @@ other packages, even for 10D.
 .. |wndom_bench-rmnk-10d| image:: bench/wndom_bench-rmnk-10d-time.png
    :width: 49%
 
-
-Similar results are obtained with ``keep_weakly=False``, however, this setting
-is only supported by `moocore`_, `BoTorch`_ and `paretoset`_, thus the other
-packages are actually slower to use than reported here, because the user is
-forced to remove duplicated points when using them.
-
-|ndom_bench-sphere-4d| |ndom_bench-convex-4d|
-
-|ndom_bench-sphere-5d| |ndom_bench-rmnk-10d|
-
-.. |ndom_bench-sphere-4d| image:: bench/ndom_bench-sphere-4d-time.png
-   :width: 49%
-
-.. |ndom_bench-convex-4d| image:: bench/ndom_bench-convex-4d-time.png
-   :width: 49%
-
-.. |ndom_bench-sphere-5d| image:: bench/ndom_bench-sphere-5d-time.png
-   :width: 49%
-
-.. |ndom_bench-rmnk-10d| image:: bench/ndom_bench-rmnk-10d-time.png
-   :width: 49%
 
 
 .. _bench-ndsort:
