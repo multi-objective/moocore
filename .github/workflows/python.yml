@@ -103,13 +103,6 @@ jobs:
         run: tox
         working-directory: python
 
-  build-release-docs:
-    if: github.event_name == 'release'
-    uses: $/.github/workflows/python-docs.yml
-    permissions:
-      # The called workflow also declares the main-site deployment job.
-      contents: write
-
   coverage:
     timeout-minutes: 15
     needs: [run-tests, type-check]
@@ -197,7 +190,7 @@ jobs:
 
   upload_pypi:
     name: Publish Python 🐍 distribution 📦 to PyPI
-    needs: [wheels, build-release-docs]
+    needs: wheels
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -222,6 +215,13 @@ jobs:
         with:
           verbose: true
         # To test: repository-url: https://test.pypi.org/legacy/
+
+  release-docs:
+    needs: upload_pypi
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    uses: $/.github/workflows/python-docs.yml
+    permissions:
+      contents: write
 
   upload:
     name: Store wheels

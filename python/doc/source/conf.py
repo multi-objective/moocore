@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.abspath("."))
 # Prevent ruff from deleting seemingly unused imports
 import my_unsrt_style  # noqa: F401
 import super_with_brackets  # noqa: F401
+from doc_versions import SITE_ROOT
 
 project = "moocore"
 _full_version = moocore.__version__
@@ -35,7 +36,6 @@ year = date.today().year
 # Can we get this from pyproject.toml ?
 author = "Manuel López-Ibáñez and Fergus Rooney"
 copyright = f"2024-{year}, {author}"
-html_site_root = f"https://multi-objective.github.io/{project}/python/"
 github_url = f"https://github.com/multi-objective/{project}"
 
 # -- General configuration ---------------------------------------------------
@@ -151,16 +151,10 @@ def setup(app):
 
 html_theme = "pydata_sphinx_theme"
 
-# FIXME: Implement a version switch like NumPy.
-# Set up the version switcher.  The versions.json is stored in the doc repo.
-# if os.environ.get('CIRCLE_JOB', False) and \
-#         os.environ.get('CIRCLE_BRANCH', '') != 'main':
-#     # For PR, name is set to its ref
-#     switcher_version = os.environ['CIRCLE_BRANCH']
-# elif ".9999" in version:
-#     switcher_version = "devdocs"
-# else:
-#     switcher_version = f"{version}"
+# CI identifies the published directory. Local builds use the package version.
+switcher_version = os.getenv("MOOCORE_DOC_VERSION") or (
+    "dev" if ".dev" in version else version
+)
 
 html_theme_options = {
     "collapse_navigation": True,
@@ -177,9 +171,7 @@ html_theme_options = {
         "text": f"{project} {version}",
     },
     "navbar_align": "content",
-    # Add light/dark mode and documentation version switcher:
-    # "navbar_end": ["theme-switcher", "version-switcher", "navbar-icon-links"],
-    "navbar_end": ["theme-switcher", "navbar-icon-links"],
+    "navbar_end": ["version-switcher", "theme-switcher", "navbar-icon-links"],
     "navbar_start": ["navbar-logo"],
     "navigation_with_keys": False,
     # https://sphinx-gallery.github.io/stable/advanced.html#using-sphinx-gallery-sidebar-components
@@ -189,6 +181,13 @@ html_theme_options = {
         "sg_launcher_links",
     ],
     "show_prev_next": True,
+    "show_version_warning_banner": True,
+    # Only the browser needs to fetch the published version list.
+    "check_switcher": False,
+    "switcher": {
+        "json_url": f"{SITE_ROOT}versions.json",
+        "version_match": switcher_version,
+    },
     "show_toc_level": 2,  # On this page sidebar
     "sidebar_includehidden": True,
     "use_edit_page_button": True,

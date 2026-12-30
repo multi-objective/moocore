@@ -69,15 +69,21 @@ jobs:
 
       - name: Build the docs 🔧
         env:
-          DEST: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'main' }}
+          DEST: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'dev' }}
         run: |
-          make -C doc html
+          if [[ "$GITHUB_EVENT_NAME" == release ]]; then
+            if [[ ! "$GITHUB_REF_NAME" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+              echo "Expected a vX.Y.Z release tag, got $GITHUB_REF_NAME" >&2
+              exit 1
+            fi
+            DEST="${BASH_REMATCH[1]}"
+          fi
+          MOOCORE_DOC_VERSION="$DEST" make doc
           mkdir ../staging
           mv doc/_build/html "../staging/$DEST"
         working-directory: python
 
       - name: Upload docs
-        if: github.event_name != 'release'
         uses: actions/upload-artifact@v6
         with:
           name: docs-python
@@ -88,7 +94,9 @@ jobs:
   deploy-docs:
     name: Deploy docs
     needs: build-doc
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'release' && !github.event.release.prerelease)
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -106,10 +114,25 @@ jobs:
           name: docs-python
           path: artifact
 
+      - name: Prepare release switcher
+        id: release
+        if: github.event_name == 'release'
+        run: |
+          git fetch --depth=1 --filter=blob:none origin gh-pages
+          git ls-tree -d --name-only FETCH_HEAD:python > published
+          # A rerun must not merge a new build into an existing release.
+          if grep -Fxq "${GITHUB_REF_NAME#v}" published; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            python3 python/doc/source/doc_versions.py artifact < published
+          fi
+
       - name: Deploy 🚀
+        if: steps.release.outputs.exists != 'true'
         uses: JamesIves/github-pages-deploy-action@v4
         with:
-          folder: artifact/main
-          target-folder: python/dev
+          folder: ${{ github.event_name == 'release' && 'artifact' || 'artifact/dev' }}
+          target-folder: ${{ github.event_name == 'release' && 'python' || 'python/dev' }}
           single-commit: true
-          clean: true
+          # A release adds one directory and the menu alongside existing versions.
+          clean: ${{ github.event_name != 'release' }}
