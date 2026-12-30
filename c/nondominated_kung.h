@@ -441,11 +441,6 @@ kung_merge(const double ** restrict r, size_t r_size,
     }
 }
 
-/**
-   Brute-force algorithm O(size^2 * dim), with a few improvements.
-
-   Simplified version of find_nondominated_bf_impl().
-*/
 typedef enum {
     VEC_A_LT_B = -1,
     VEC_INCOMPARABLE = 0,
@@ -482,6 +477,11 @@ vec_cmp_dominance(const double * restrict a, const double * restrict b,
     return (a < b) ? VEC_A_LT_B : VEC_A_GT_B;
 }
 
+/**
+   Brute-force algorithm O(size^2 * dim), with a few improvements.
+
+   Simplified version of find_nondominated_bf_impl().
+*/
 static __force_inline__ size_t
 maxima_brute_force(const double ** restrict rows, size_t size, dimension_t dim,
                    bool keep_weakly)

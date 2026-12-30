@@ -337,9 +337,9 @@ def _generate_total_dominance_chain(
 ) -> np.ndarray:
     """Generate a total dominance chain."""
     x = _generate_within_hypercube(n, d, rng)
-    x.sort(axis=0)  # numpy >= 2.5 support descending=True
-    if dominates_previous:
-        return x[::-1]  # This returns a view.
+    # numpy >= 2.5 supports descending=True
+    view = x[::-1] if dominates_previous else x
+    view.sort(axis=0)
     return x
 
 

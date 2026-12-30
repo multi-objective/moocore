@@ -107,7 +107,7 @@ MSVC_LDFLAGS = ["/LTCG"]  # Link-time optimization
 GCC_CFLAGS = [
     "-O3",
     "-fno-trapping-math",
-    "-flto",
+    "-flto=auto",
     "-fvisibility=hidden",
     "-g0",
 ]
