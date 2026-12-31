@@ -13,7 +13,7 @@ typedef struct Treap2D {
 Treap2D *
 treap2d_new(size_t n)
 {
-    Treap2D * tree = malloc(sizeof(Treap2D) + n * sizeof(TreapNode));
+    Treap2D * tree = MOOCORE_MALLOC_FLEX(Treap2D, n, TreapNode);
     tree->last_node = tree->node_pool;
     return tree;
 }

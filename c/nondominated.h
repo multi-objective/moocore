@@ -57,7 +57,7 @@ nondom_init_true(boolvec * restrict nondom, size_t size)
 static inline boolvec *
 nondom_alloc_true(size_t size)
 {
-    boolvec * nondom = malloc(size * sizeof(*nondom));
+    boolvec * nondom = MOOCORE_MALLOC(size, *nondom);
     nondom_init_true(nondom, size);
     return nondom;
 }
@@ -516,7 +516,7 @@ get_nondominated_set(double ** pareto_set_p,
     ASSUME(dim >= 2);
     boolvec * nondom = nondom_alloc_true(size);
     size_t new_size = find_nondominated_set(points, size, dim, minmax, nondom);
-    double * pareto_set = malloc(new_size * dim * sizeof(*pareto_set));
+    double * pareto_set = MOOCORE_MALLOC_SIZE(new_size, dim * sizeof(*pareto_set));
 
     if (new_size < size) {
         size_t n = 0, k = 0;
@@ -614,7 +614,7 @@ normalise(double * restrict points, size_t size, dimension_t dim,
           const double * restrict lbound, const double * restrict ubound)
 {
     const double range = upper_range - lower_range;
-    double * diff = malloc(dim * sizeof(*diff));
+    double * diff = MOOCORE_MALLOC(dim, *diff);
     for (dimension_t d = 0; d < dim; d++) {
         diff[d] = ubound[d] - lbound[d];
         if (diff[d] == 0.0) // FIXME: Should we use approximate equality?

@@ -34,7 +34,7 @@ whv_preprocess_rectangles(const double * restrict rectangles, int nrow,
                           const double * restrict reference, int *new_nrow_p)
 {
     const int ncol = 5;
-    double * dest = MOOCORE_MALLOC((size_t) nrow * ncol, double);
+    double * dest = MOOCORE_MALLOC_SIZE(nrow, ncol * sizeof(*dest));
     int new_nrow = 0;
     for (int k = 0; k < nrow; k++) {
         const double * src = rectangles + k * ncol;

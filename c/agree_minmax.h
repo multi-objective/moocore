@@ -28,7 +28,7 @@
    }
 
 ****************************************************************************/
-#include "config.h"
+#include "common.h"
 
 enum objs_agree_t { AGREE_MINIMISE = -1, AGREE_NONE = 0, AGREE_MAXIMISE = 1 };
 
@@ -65,7 +65,7 @@ static inline int *
 minmax_from_boolvec(const boolvec * restrict maximise, dimension_t nobj)
 {
     ASSUME(nobj > 0);
-    int * minmax = malloc(nobj * sizeof(*minmax));
+    int * minmax = MOOCORE_MALLOC(nobj, *minmax);
     for (dimension_t k = 0; k < nobj; k++) {
         minmax[k] = maximise[k] ? AGREE_MAXIMISE : AGREE_MINIMISE;
     }
@@ -76,7 +76,7 @@ static inline boolvec *
 new_boolvec_maximise(dimension_t nobj, bool maximise_all)
 {
     ASSUME(nobj > 0);
-    boolvec * maximise = malloc(nobj * sizeof(*maximise));
+    boolvec * maximise = MOOCORE_MALLOC(nobj, *maximise);
     for (dimension_t k = 0; k < nobj; k++)
         maximise[k] = maximise_all;
     return maximise;
@@ -87,7 +87,7 @@ default_minmax(dimension_t nobj, int default_value)
 {
     ASSUME(nobj > 0);
     ASSUME(default_value == AGREE_MINIMISE || default_value == AGREE_MAXIMISE);
-    int * minmax = malloc(nobj * sizeof(*minmax));
+    int * minmax = MOOCORE_MALLOC(nobj, *minmax);
     for (dimension_t i = 0; i < nobj; i++)
         minmax[i] = default_value;
     return minmax;
@@ -148,7 +148,7 @@ force_agree_minimize(const double * restrict points, size_t size,
         new_dim = (dimension_t) (new_dim + (minmax[d] != 0));
 
     assert(new_dim > 1);
-    double * pnew = malloc(new_dim * size * sizeof(*pnew));
+    double * pnew = MOOCORE_MALLOC_SIZE(size, new_dim * sizeof(*pnew));
 
     if (new_dim < true_dim) { // Remove columns
         uint8_t idx[MOOCORE_DIMENSION_MAX + 1];

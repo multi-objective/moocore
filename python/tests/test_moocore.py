@@ -791,3 +791,29 @@ def test_whv_hype_errors():
         moocore.whv_hype([[2, 2, 2]], ref=4, ideal=1)
     with pytest.raises(ValueError, match=r"Unknown value of dist"):
         moocore.whv_hype([[2, 2]], ref=4, ideal=1, dist="unif")
+
+
+def test_hypervolume_memory_error(monkeypatch):
+    lib = moocore._moocore.lib
+
+    class FailingLib:
+        def __getattr__(self, name):
+            return getattr(lib, name)
+
+        @staticmethod
+        def fpli_hv(*args):
+            return -1.0
+
+    monkeypatch.setattr(moocore._moocore, "lib", FailingLib())
+    with pytest.raises(MemoryError, match="memory allocation failed"):
+        moocore.hypervolume([[1.0, 1.0]], ref=[2.0, 2.0])
+
+
+def test_empty_rows():
+    empty = np.empty((0, 2))
+    assert moocore.hypervolume(empty, ref=[1.0, 1.0]) == 0.0
+    assert_array_equal(moocore.is_nondominated(empty), np.array([], dtype=bool))
+    assert_array_equal(moocore.pareto_rank(empty), np.array([], dtype=int))
+    assert_array_equal(
+        moocore.normalise(empty, lower=[0.0, 0.0], upper=[1.0, 1.0]), empty
+    )

@@ -1614,7 +1614,7 @@ ndtree_assert_valid_tree(const NDTreeArchive * tree)
     if (total == 0)
         return;
 
-    double * points = malloc(unique_size * dim * sizeof(*points));
+    double * points = MOOCORE_MALLOC_SIZE(unique_size, dim * sizeof(*points));
     ndtree_get_unique_vectors(tree, points);
     const int * minmax = minmax_minimise(tree->dim);
     _attr_maybe_unused size_t pos =
