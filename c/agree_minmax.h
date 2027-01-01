@@ -198,7 +198,9 @@ force_agree_minimize(const double * restrict points, size_t size,
                      _attr_maybe_unused enum objs_agree_t agree,
                      const int * restrict minmax)
 {
-    assert(agree != AGREE_MINIMISE);
+    if (agree != AGREE_NONE)
+        return points;
+
     const dimension_t dim = *dim_p;
     ASSUME(dim >= 2);
 
