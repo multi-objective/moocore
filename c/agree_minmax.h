@@ -14,21 +14,12 @@
    and not handle ignored columns in each individual function.
  - The agree argument is (always?) redundant. It may be faster to specialize for
    minimization and convert all inputs to minimization. See force_agree_minimize().
- - If we first remove ignored columns, then flipping sign-bits can be done
-   very fast using (minmax[i]=-1.0 for maximization, 1.0 otherwise):
-
-   static inline void
-   apply_minmax(double * restrict dst, const double * restrict src,
-                dimension_t dim, const double * restrict minmax)
-   {
-       // GCC generates vectorized AND+XOR without multiplication.
-       for (dimension_t d = 0; d < dim; d++) {
-           dst[d] = src[d] * copysign(1.0, minmax[i]);
-       }
-   }
 
 ****************************************************************************/
+#include <math.h> // copysign
+
 #include "config.h"
+#include "gcc_attribs.h"
 
 enum objs_agree_t { AGREE_MINIMISE = -1, AGREE_NONE = 0, AGREE_MAXIMISE = 1 };
 
@@ -57,9 +48,9 @@ check_all_minimize_maximize(const int * restrict minmax, dimension_t dim)
 
 /** Convert from bool vector to minmax vector.
 
-    minmax needs to be an int (int64 in 64 bits) so that GCC can vectorize
-    loops that are conditional on minmax[d].  Using 'signed char' does not work
-    in some targets, e.g, -march=tigerlake.
+    Using int entries allows GCC to vectorize loops that are conditional on
+    minmax[d].  Using 'signed char' does not work in some targets, e.g,
+    -march=tigerlake.
 */
 static inline int *
 minmax_from_boolvec(const boolvec * restrict maximise, dimension_t nobj)
@@ -117,6 +108,86 @@ minmax_alloc(const int * restrict * minmax, bool maximise_all_flag,
 }
 
 
+static __force_inline__ void
+minmax_copy_rows(double * restrict dst, const double * restrict src,
+                 size_t size, size_t dim, const double * restrict signs)
+{
+    for (size_t k = 0; k < size; k++) {
+        // GCC generates vectorized AND+XOR without multiplication.
+        for (size_t d = 0; d < dim; d++)
+            dst[d] = src[d] * copysign(1.0, signs[d]);
+        src += dim;
+        dst += dim;
+    }
+}
+
+/* Enter only after classification as AGREE_NONE.  Keep the larger mixed/drop
+   implementation out of the common all-minimize/all-maximize paths. */
+static const double *
+minmax_copy_mixed(const double * restrict points, size_t size,
+                  dimension_t * restrict dim_p, const int * restrict minmax)
+{
+    const dimension_t dim = *dim_p;
+    ASSUME(dim < MOOCORE_DIMENSION_MAX);
+    dimension_t prefix = 0;
+    while (prefix < dim && minmax[prefix] != 0)
+        prefix++;
+    dimension_t new_dim = prefix;
+    for (dimension_t d = prefix; d < dim; d++)
+        if (minmax[d] != 0)
+            new_dim++;
+
+    ASSUME(new_dim > 1);
+    double *pnew = malloc(new_dim * size * sizeof *pnew);
+    double signs[MOOCORE_DIMENSION_MAX + 1];
+
+    if (new_dim == dim) {
+        // FIXME: AGREE_MAXIMISE should be -1 to avoid this loop.
+        for (dimension_t d = 0; d < dim; d++)
+            signs[d] = -(double)minmax[d];
+        switch (dim) {
+          case 2:
+              minmax_copy_rows(pnew, points, size, 2, signs);
+              break;
+          case 3:
+              minmax_copy_rows(pnew, points, size, 3, signs);
+              break;
+          case 4:
+              minmax_copy_rows(pnew, points, size, 4, signs);
+              break;
+          default:
+              minmax_copy_rows(pnew, points, size, dim, signs);
+              break;
+        }
+    } else {
+        /* Keep the contiguous prefix, then gather retained tail columns.
+           Perform sign changes during the copy in both loops. */
+        dimension_t idx[MOOCORE_DIMENSION_MAX + 1];
+        // FIXME: AGREE_MAXIMISE should be -1 to avoid this loop.
+        for (dimension_t d = 0; d < prefix; d++)
+            signs[d] = -(double)minmax[d];
+        dimension_t tail = 0;
+        for (dimension_t d = prefix; d < dim; d++) {
+            if (minmax[d] == 0)
+                continue;
+            idx[tail] = d;
+            signs[prefix + tail] = -(double)minmax[d];
+            tail++;
+        }
+
+        for (size_t k = 0; k < size; k++) {
+            const double *src = points + k * dim;
+            double *dst = pnew + k * new_dim;
+            for (dimension_t d = 0; d < prefix; d++)
+                dst[d] = src[d] * copysign(1.0, signs[d]);
+            for (dimension_t t = 0; t < tail; t++)
+                dst[prefix + t] = src[idx[t]] * copysign(1.0, signs[prefix + t]);
+        }
+        *dim_p = new_dim;
+    }
+    return pnew;
+}
+
 /**
    Maybe create a copy of points (with lower dimensionality) depending on the
    value of minmax.
@@ -128,63 +199,20 @@ force_agree_minimize(const double * restrict points, size_t size,
                      const int * restrict minmax)
 {
     assert(agree != AGREE_MINIMISE);
-    bool copy = false;
-    dimension_t true_dim = *dim_p;
-    for (dimension_t d = 0; d < true_dim; d++) {
-        if (minmax[d] >= 0) {
-            copy = true;
-            break;
-        }
-    }
-    if (!copy)
+    const dimension_t dim = *dim_p;
+    ASSUME(dim >= 2);
+
+    const enum objs_agree_t actual = check_all_minimize_maximize(minmax, dim);
+    if (actual == AGREE_MINIMISE)
         return points;
-
-    dimension_t prefix = 0;
-    while (prefix < true_dim && (minmax[prefix] != 0))
-        prefix++;
-
-    dimension_t new_dim = prefix;
-    for (dimension_t d = prefix + 1; d < true_dim; d++)
-        new_dim = (dimension_t) (new_dim + (minmax[d] != 0));
-
-    assert(new_dim > 1);
-    double * pnew = malloc(new_dim * size * sizeof(*pnew));
-
-    if (new_dim < true_dim) { // Remove columns
-        uint8_t idx[MOOCORE_DIMENSION_MAX + 1];
-        for (dimension_t j = prefix, t = 0; j < true_dim; j++)
-            if (minmax[j] != 0)
-                idx[t++] = (uint8_t)j;
-
-        size_t tail_active = new_dim - prefix;
-        for (size_t i = 0; i < size; i++) {
-            const double * restrict src = points + i * true_dim;
-            double * restrict dst = pnew + i * new_dim;
-            memcpy(dst, src, prefix * sizeof(*dst));
-            for (dimension_t t = 0; t < tail_active; t++) {
-                uint8_t j = idx[t];
-                dst[prefix+t] = src[j];
-            }
-        }
-        for (dimension_t t = 0, d = 0; d < true_dim; d++) {
-            if (minmax[d] == 0) continue;
-            if (minmax[d] > 0) {
-                for (size_t k = 0; k < size; k++)
-                    pnew[k * new_dim + t] = -pnew[k * new_dim + t];
-            }
-            t++;
-        }
-        *dim_p = new_dim;
-    } else {
-        memcpy(pnew, points, true_dim * size * sizeof(*pnew));
-        for (dimension_t d = 0; d < true_dim; d++) {
-            assert(minmax[d] != 0);
-            if (minmax[d] > 0)
-                for (size_t k = 0; k < size; k++)
-                    pnew[k * true_dim + d] = -pnew[k * true_dim + d];
-        }
+    if (actual == AGREE_MAXIMISE) {
+        const size_t count = size * dim;
+        double *pnew = malloc(count * sizeof *pnew);
+        for (size_t i = 0; i < count; i++)
+            pnew[i] = -points[i];
+        return pnew;
     }
-    return pnew;
+    return minmax_copy_mixed(points, size, dim_p, minmax);
 }
 
 
