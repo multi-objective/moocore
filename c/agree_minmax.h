@@ -128,7 +128,6 @@ minmax_copy_mixed(const double * restrict points, size_t size,
                   dimension_t * restrict dim_p, const int * restrict minmax)
 {
     const dimension_t dim = *dim_p;
-    ASSUME(dim < MOOCORE_DIMENSION_MAX);
     dimension_t prefix = 0;
     while (prefix < dim && minmax[prefix] != 0)
         prefix++;
