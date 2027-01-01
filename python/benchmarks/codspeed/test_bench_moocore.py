@@ -129,8 +129,12 @@ def test_hv_approx(benchmark, method):
 NDOM_TESTCASES = [
     "2d-cube-20000",
     "2d-sphere-10000",
+    "2d-each-dominates-next-10000",
+    "2d-each-dominates-previous-10000",
     "3d-cube-10000",
     "3d-sphere-5000",
+    "3d-each-dominates-next-5000",
+    "3d-each-dominates-previous-5000",
     "4d-cube-4000",
     "4d-sphere-2000",
     "10d-cube-1000",
@@ -181,6 +185,12 @@ def test_is_nondominated_stress(benchmark, testcase):
     x = dataset(testcase)
     mask = benchmark(moocore.is_nondominated, x)
     assert mask.all()  # No points can be filtered out.
+
+
+@pytest.mark.parametrize("testcase", NDOM_TESTCASES)
+def test_any_dominated(benchmark, testcase):
+    x = dataset(testcase)
+    benchmark(moocore.any_dominated, x)
 
 
 def test_any_dominated_late(benchmark):
