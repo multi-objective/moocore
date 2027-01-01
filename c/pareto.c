@@ -123,7 +123,7 @@ pareto_rank_2d(int * restrict rank, const double * restrict points, size_t size)
         free(front);
         free(front_size);
 
-        for (k = 0; i < size; k++) {
+        for (k = 0; k < size; k++) {
             help_0[k] = p[order[k]][0];
             help_1[k] = p[order[k]][1];
             help_i[k] = row_index_from_ptr(points, p[order[k]], dim);
@@ -139,7 +139,6 @@ pareto_rank_2d(int * restrict rank, const double * restrict points, size_t size)
     free(help_0);
     free(help_1);
     free(help_i);
-    exit(1);
 #endif
 
     free(p);
@@ -238,101 +237,13 @@ pareto_rank_kung(int * restrict rank,
 }
 
 /**
-   Similar to find_nondominated_bf_impl().
-
-   This takes O(n^3). A better algorithm is given by:
+   Brute-force O(n^3). A better algorithm is given by:
 
    M. T. Jensen. Reducing the run-time complexity of multiobjective EAs: The
    NSGA-II and other algorithms. IEEE Transactions on Evolutionary Computation,
    7(5):503–515, 2003.
 
-   FIXME: This may be buggy.
-*/
-_attr_maybe_unused
-static inline void
-pareto_rank_brute_force(int * restrict rank,
-                        const double * restrict points, size_t size, dimension_t dim)
-{
-    ASSUME(dim >= 2);
-    ASSUME(size >= 2);
-    memset(rank, 0, sizeof(*rank) * size);
-
-    const bool keep_weakly = true;
-    const double ** rows = malloc(2 * size * sizeof(*rows));
-    const double ** new_rows = rows + size;
-    for (size_t k = 0; k < size; k++)
-        rows[k] = points + dim * k;
-
-    int front = 1;
-    while (true) {
-        ASSUME(size >= 2);
-        size_t new_size = 0;
-        size_t min_k = 0;
-        for (size_t j = 1; j < size; j++) {
-            size_t k = min_k;
-            while (rows[k] == NULL)
-                k++;
-            min_k = k;
-            const double * restrict pj = rows[j];
-            ASSUME(pj != NULL);
-            ASSUME(rows[k] != NULL);
-            ASSUME(k < j);
-            do {
-                const double * restrict pk = rows[k];
-                dominance_cmp_t res = vec_cmp_dominance(pk, pj, dim, keep_weakly);
-                if (res == VEC_A_LT_B) {
-                    // pk[i] <= pj[i] for all i, and pk[i] < pj[i] for at least one i.
-                    assert(rows[j]);
-                    new_rows[new_size++] = rows[j];
-                    rows[j] = NULL;
-                    break;
-                } else if (res == VEC_A_GT_B) {
-                    // pj[i] <= pk[i] for all i, and pj[i] < pk[i] for at least one i.
-                    assert(rows[k]);
-                    new_rows[new_size++] = rows[k];
-                    rows[k] = NULL;
-                }
-                do {
-                    k++;
-                } while (k < j && rows[k] == NULL);
-            } while (k < j);
-        }
-        size = new_size;
-        if (size <= 2)
-            break;
-        for (size_t k = 0; k < size; k++)
-            rank[row_index_from_ptr(points, new_rows[k], dim)] = front;
-        SWAP(rows, new_rows);
-        front++;
-    }
-
-    if (size == 1) {
-        // Update the only dominated point.
-        rank[row_index_from_ptr(points, new_rows[0], dim)] = front;
-    } else if (size == 2) {
-        const double * row0 = new_rows[0];
-        const double * row1 = new_rows[1];
-        dominance_cmp_t res = vec_cmp_dominance(row0, row1, dim, keep_weakly);
-        if (res == VEC_INCOMPARABLE) {
-            rank[row_index_from_ptr(points, row0, dim)] = front;
-            rank[row_index_from_ptr(points, row1, dim)] = front;
-        }  else if (res == VEC_A_LT_B) {
-            // row0[i] <= row1[i] for all i, and row0[i] < row1[i] for at least one i.
-            rank[row_index_from_ptr(points, row0, dim)] = front;
-            rank[row_index_from_ptr(points, row1, dim)] = front+1;
-        }  else {
-            assert(res == VEC_A_GT_B);
-            // row1[i] <= row0[i] for all i, and row1[i] < row0[i] for at least one i.
-            rank[row_index_from_ptr(points, row0, dim)] = front+1;
-            rank[row_index_from_ptr(points, row1, dim)] = front;
-        }
-    }
-    free(rows);
-}
-
-/**
-   This is a different implementation of pareto_rank_brute_force() for
-   validation.
+   This is kept for validation.
 */
 static void
 pareto_rank_naive(int * restrict rank,
