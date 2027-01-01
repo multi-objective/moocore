@@ -217,14 +217,23 @@
 
 // Earlier versions miscompile with this attribute.
 #if defined(__GNUC__)  && __GNUC__ >= 13 && defined(__OPTIMIZE__)
-#define _attr_optimize_finite_math                                             \
+# define _attr_optimize_finite_math                                            \
     __attribute__((optimize("no-signed-zeros", "finite-math-only")))
-#define _attr_optimize_finite_and_associative_math                             \
+# define _attr_optimize_finite_and_associative_math                            \
     __attribute__((optimize("no-signed-zeros", "finite-math-only", "no-trapping-math", "associative-math")))
+// See https://gcc.gnu.org/PR130033
+# if defined(__x86_64__) || defined(__i386__)
+#  define _attr_optimize_finite_math_no_ieee_fp                                \
+    __attribute__((optimize("no-signed-zeros", "finite-math-only"),target("no-ieee-fp")))
+# else
+#  define _attr_optimize_finite_math_no_ieee_fp  _attr_optimize_finite_math
+# endif
 #else
-#define _attr_optimize_finite_math                 /* nothing */
-#define _attr_optimize_finite_and_associative_math /* nothing */
+# define _attr_optimize_finite_math                 // nothing
+# define _attr_optimize_finite_and_associative_math // nothing
+# define _attr_optimize_finite_math_no_ieee_fp      // nothing
 #endif
+
 
 #ifdef __SANITIZE_ADDRESS__
 # include <sanitizer/asan_interface.h>

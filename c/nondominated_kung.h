@@ -441,42 +441,6 @@ kung_merge(const double ** restrict r, size_t r_size,
     }
 }
 
-typedef enum {
-    VEC_A_LT_B = -1,
-    VEC_INCOMPARABLE = 0,
-    VEC_A_GT_B = 1,
-} dominance_cmp_t;
-
-static inline dominance_cmp_t
-vec_cmp_dominance(const double * restrict a, const double * restrict b,
-                  dimension_t dim, bool keep_weakly)
-{
-    // Use unsigned instead of bool to allow auto-vectorization.
-    unsigned lt = 0; // any a[i] < b[i]
-    unsigned gt = 0; // any a[i] > b[i]
-    for (dimension_t d = 0; d < 4; d++) {
-        lt |= (a[d] < b[d]);
-        gt |= (a[d] > b[d]);
-    }
-    if (lt & gt)
-        return VEC_INCOMPARABLE;
-
-    for (dimension_t d = 4; d < dim; d++) {
-        lt |= (a[d] < b[d]);
-        gt |= (a[d] > b[d]);
-    }
-    if (lt & gt)
-        return VEC_INCOMPARABLE;
-
-    if (lt) return VEC_A_LT_B;
-    if (gt) return VEC_A_GT_B;
-    // They are equal.
-    if (keep_weakly)
-        return VEC_INCOMPARABLE;
-    // Remove the one with the highest pointer value.
-    return (a < b) ? VEC_A_LT_B : VEC_A_GT_B;
-}
-
 /**
    Brute-force algorithm O(size^2 * dim), with a few improvements.
 
@@ -504,7 +468,7 @@ maxima_brute_force(const double ** restrict rows, size_t size, dimension_t dim,
             const double * restrict pk = rows[k];
             if (pk == NULL) continue;
 
-            dominance_cmp_t res = vec_cmp_dominance(pk, pj, dim, keep_weakly);
+            dominance_cmp_t res = dominance_cmp_dim4p(pk, pj, dim, keep_weakly);
             if (likely(res == VEC_INCOMPARABLE)) {
                 continue;
             } else if (res == VEC_A_LT_B) {

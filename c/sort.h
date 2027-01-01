@@ -1,10 +1,85 @@
 #ifndef   	SORT_H_
 # define   	SORT_H_
+ #include "common.h"
 
-#include "common.h"
+// ------ Specialized for multiple tests ------------------
+typedef enum {
+    VEC_INCOMPARABLE = 0,
+    VEC_A_LT_B       = 1u << 0,
+    VEC_A_GT_B       = 1u << 1,
+    VEC_A_EQ_B       = VEC_A_LT_B | VEC_A_GT_B
+} dominance_cmp_t;
+
+/**
+   Preconditions:
+   * 2 <= dim <= 255
+   * All coordinates are finite.
+
+  Result:
+    (00) res == VEC_INCOMPARABLE: Incomparable.
+    (01) res == VEC_A_LT_B: every a[d] <= b[d] and at least one a[d] < b[d].
+    (10) res == VEC_A_GT_B: every a[d] >= b[d] and at least one a[d] > b[d].
+    (11) res == VEC_A_EQ_B: every a[d] == b[d].
+    (01|11) res & VEC_A_LE_B: every a[d] <= b[d].
+    (10|11) res & VEC_A_GE_B: every a[d] >= b[d].
+
+
+  With -march=x86-64-v2, this function should generate only 3 (u)comisd
+  instructions by testing two flags per instruction (and only 2 when dim=2).
+*/
+_attr_optimize_finite_math_no_ieee_fp
+static inline dominance_cmp_t
+dominance_cmp(const double * restrict a, const double * restrict b,
+              dimension_t dim)
+{
+#define dominance_cmp_mask(a, b) \
+    (1u + (unsigned)((a) >= (b)) + (unsigned)((a) == (b)))
+
+    ASSUME(dim >= 2);
+    unsigned mask = VEC_A_EQ_B;
+    mask &= dominance_cmp_mask(a[0], b[0]);
+    mask &= dominance_cmp_mask(a[1], b[1]);
+    for (unsigned d = 2; d < dim; ++d) {
+        mask &= dominance_cmp_mask(a[d], b[d]);
+        if (mask == VEC_INCOMPARABLE)
+            return VEC_INCOMPARABLE;
+    }
+    return (dominance_cmp_t) mask;
+#undef dominance_cmp_mask
+}
+
+static inline dominance_cmp_t
+dominance_cmp_dim4p(const double * restrict a, const double * restrict b,
+                    dimension_t dim, bool keep_weakly)
+{
+    ASSUME(dim >= 4);
+    // Use unsigned instead of bool to allow auto-vectorization.
+    unsigned lt = 0; // any a[i] < b[i]
+    unsigned gt = 0; // any a[i] > b[i]
+    for (dimension_t d = 0; d < 4; d++) {
+        lt |= (a[d] < b[d]);
+        gt |= (a[d] > b[d]);
+    }
+    if (lt & gt)
+        return VEC_INCOMPARABLE;
+
+    for (dimension_t d = 4; d < dim; d++) {
+        lt |= (a[d] < b[d]);
+        gt |= (a[d] > b[d]);
+    }
+    if (lt & gt)
+        return VEC_INCOMPARABLE;
+
+    if (lt) return VEC_A_LT_B;
+    if (gt) return VEC_A_GT_B;
+    // They are equal.
+    if (keep_weakly)
+        return VEC_INCOMPARABLE;
+    // Remove the one with the highest pointer value.
+    return (a < b) ? VEC_A_LT_B : VEC_A_GT_B;
+}
 
 // ---------- Relational functions (return bool) -----------------------------
-
 
 /*
    x < y, i.e., x is strictly lower than y in all dimensions. Assumes minimization.

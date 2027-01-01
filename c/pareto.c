@@ -161,7 +161,7 @@ static void
 pareto_rank_kung(int * restrict rank,
                  const double * restrict points, size_t size, dimension_t dim)
 {
-    ASSUME(dim >= 2);
+    ASSUME(dim >= 4);
     ASSUME(size >= 2);
     memset(rank, 0, sizeof(*rank) * size);
 
@@ -217,20 +217,17 @@ pareto_rank_kung(int * restrict rank,
             while (prev_rows[n+1] == rows[n])
                 n++;
             const double * second = prev_rows[n+1];
-            dominance_cmp_t res = vec_cmp_dominance(first, second, dim, keep_weakly);
-            if (res == VEC_INCOMPARABLE) {
-                rank[row_index_from_ptr(points, first, dim)] = front;
-                rank[row_index_from_ptr(points, second, dim)] = front;
-            }  else if (res == VEC_A_LT_B) {
+            dominance_cmp_t res = dominance_cmp_dim4p(first, second, dim, /*keep_weakly=*/true);
+            int front_first = front, front_second = front;
+            if (res == VEC_A_LT_B) {
                 // first[i] <= second[i] for all i, and first[i] < second[i] for at least one i.
-                rank[row_index_from_ptr(points, first, dim)] = front;
-                rank[row_index_from_ptr(points, second, dim)] = front+1;
-            }  else {
-                assert(res == VEC_A_GT_B);
+                front_second++;
+            }  else if (res == VEC_A_GT_B) {
                 // second[i] <= first[i] for all i, and second[i] < first[i] for at least one i.
-                rank[row_index_from_ptr(points, first, dim)] = front+1;
-                rank[row_index_from_ptr(points, second, dim)] = front;
+                front_first++;
             }
+            rank[row_index_from_ptr(points, first, dim)] = front_first;
+            rank[row_index_from_ptr(points, second, dim)] = front_second;
         }
     }
     free(rows);
