@@ -69,10 +69,10 @@ typedef enum { NOT_SORTED = 0, SORTED = 1, REV_SORTED = 2 } sort_result_t;
 static inline void
 radix_doublep_ws_alloc(radix_doublep_ws * ws, uint32_t n, dimension_t dim)
 {
-    ws->idxbuf = malloc(2 * n * sizeof(*ws->idxbuf));
+    ws->idxbuf = malloc(n * (sizeof(*ws->idxbuf) * 2));
     ws->keys = malloc(n * sizeof(*ws->keys));
     ws->ptrs_tmp = malloc(n * sizeof(*ws->ptrs_tmp));
-    ws->ties = dim ? malloc((n/2) * sizeof(*ws->ties)) : NULL;
+    ws->ties = dim ? malloc(n * (sizeof(*ws->ties) / 2)) : NULL;
 }
 
 static void
