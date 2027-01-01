@@ -234,23 +234,6 @@ DEFINE_QSORT_CMP(cmp_pdouble_asc_only_4d, double *)
     return cmp_pdouble_asc_only_dim(a, b, 3);
 }
 
-DEFINE_QSORT_CMP(cmp_pdouble_asc_x_nonzero, double *)
-{
-    ASSUME(a != b);
-    return *a < *b ? -1 : 1;
-}
-
-// Deterministic tie-break by pointer value.
-DEFINE_QSORT_CMP(cmp_pdouble_asc_y_des_x_nonzero, double *)
-{
-    const double ax = a[0];
-    const double bx = b[0];
-    const double ay = a[1];
-    const double by = b[1];
-    int cmp = cmp_double_asc(ay, by);
-    return cmp ? cmp : (ax > bx ? -1 : 1);
-}
-
 static inline int
 cmp_double_asc_x_asc_y(double ax, double ay, double bx, double by)
 {
@@ -314,13 +297,12 @@ generate_sorted_doublep_2d_filter_by_ref(const double * restrict points,
         }
     }
     n = j;
+    *size = n;
     if (unlikely(n == 0)) {
         free(p);
-    } else {
-        qsort_typesafe(p, n, cmp_ppdouble_asc_x_asc_y);
+        return NULL;
     }
-
-    *size = n;
+    qsort_typesafe(p, n, cmp_ppdouble_asc_x_asc_y);
     return p;
 }
 
