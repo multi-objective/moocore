@@ -47,9 +47,15 @@ clean:
 	$(RM) -r .pytest_cache .tox .ruff_cache build src/*.egg-info/ doc/source/auto_examples
 	$(RM) .coverage coverage.xml c_coverage.xml dist/* src/moocore/*.so
 
-# Benchmarks run by CodSpeed in CI. Requires: pip install .[codspeed]
 codspeed:
+	@echo "Requires: pip install .[codspeed]"
 	$(PYTHON) -m pytest benchmarks/codspeed --codspeed -p no:cacheprovider --codspeed-warmup-time .5 --codspeed-max-time 1
+
+py-benchmark:
+	$(PYTHON) -m pytest benchmarks/codspeed/ --benchmark-only --benchmark-columns=min,stddev,rounds,iterations --benchmark-sort=fullname --benchmark-group-by=name --benchmark-autosave
+
+py-benchmark-compare:
+	 cd .benchmarks && pytest-benchmark compare */* --group-by name --columns min,mean,stddev,rounds,iterations --sort fullname
 
 benchmarks: install
 	$(RM) ./benchmarks/*_bench-*.png
