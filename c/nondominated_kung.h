@@ -296,7 +296,7 @@ kung_merge_rec_dim(const double ** restrict r, size_t r_size,
             r[k]--;
         // We filter first so we remove all NULL pointers.
         if (new_size < s_size)
-            filter_dominated(s, new_size, s_size, dim);
+            filter_dominated(s, new_size, s_size, dim - 1);
         for (size_t k = 0; k < new_size; k++)
             s[k]--;
     } else {
@@ -420,7 +420,7 @@ kung_merge(const double ** restrict r, size_t r_size,
            dimension_t dim)
 {
     DEBUG2_PRINT("kung_merge: dim=%d, r_size=%zu\n", dim, r_size);
-    DEBUG2(print_rows(r, s_size, dim));
+    DEBUG2(print_rows(r, r_size, dim));
     DEBUG2_PRINT("kung_merge: dim=%d, s_size=%zu\n", dim, s_size);
     DEBUG2(print_rows(s, s_size, dim));
     ASSUME(dim > 3);
@@ -581,7 +581,7 @@ maxima_rec_dim(const double ** rows, size_t size, dimension_t dim,
     }
     if (new_size < size) {
         filter_dominated_ord(r_new, new_size, rows, size, order);
-        filter_dominated(rows, new_size, size, dim+1);
+        filter_dominated(rows, new_size, size, dim);
     }
     free(order);
     free(r_new);
