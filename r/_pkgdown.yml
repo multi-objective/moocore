@@ -40,13 +40,14 @@ navbar:
       aria-label: View on CRAN
     contribute:
       text: Contribute
-      href: https://multi-objective.github.io/moocore/python/contribute/
+      href: https://multi-objective.github.io/moocore/python/dev/contribute/
 
 articles:
   - title: Articles
     navbar: ~
     contents:
       - articles/generate
+      - articles/generate_sequence
       - articles/metrics
       - articles/hv_approx
       - articles/eaf
@@ -68,5 +69,6 @@ reference:
       - transform_maximise
       - as_double_matrix
       - generate_ndset
+      - generate_sequence
   - title: Datasets
     contents: has_keyword("datasets")
