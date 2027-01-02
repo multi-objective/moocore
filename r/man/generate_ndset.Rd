@@ -163,3 +163,7 @@ generate_ndset(4, 4, "convex-simplex", seed = 123)
 \references{
 \insertAllCited{}
 }
+\seealso{
+\code{\link[=generate_sequence]{generate_sequence()}} to generate a sequence of dominated and
+nondominated points.
+}
