@@ -1,6 +1,8 @@
 # moocore 0.3.2.900
 
  * `is_nondominated()` is up to 10x faster in some inputs thanks to a customized radixsort implementation.
+ * `is_nondominated()` and `filter_dominated()` reduce the number of rows
+   sorted in 2D and 3D by scanning an initial set of points for dominance (#32).
  * New shapes `"concave-cliff"` and `"convex-cliff"` added to `generate_ndset()`.
  * New function `generate_sequence()` to generate sequences of dominated and nondominated points, and new article: "[Sampling Sequences of Dominated and Nondominated Points](https://multi-objective.github.io/moocore/r/articles/generate_sequence.html)".
  * `pareto_rank()` now uses a $O(n \log n \log k)$ algorithm for 3D input instead of the naive $O(k n \log n)$.
