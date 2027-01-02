@@ -200,6 +200,11 @@ def test_any_dominated_late(benchmark):
     assert found
 
 
+def test_any_dominated_mixed(benchmark):
+    x = dataset("2d-cube-16")  # Small, so argument parsing is measurable.
+    benchmark(moocore.any_dominated, x, maximise=[False, True])
+
+
 @pytest.mark.parametrize(
     "testcase",
     [
