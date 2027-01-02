@@ -1,0 +1,105 @@
+﻿.. raw:: html
+
+   <div class="prename">moocore.</div>
+   <div class="empty"></div>
+
+BaseNDSForest
+=============
+
+.. currentmodule:: moocore
+
+.. autoclass:: BaseNDSForest
+
+
+Attributes
+~~~~~~~~~~
+
+
+.. autosummary::
+   :toctree:
+
+   ~BaseNDSForest.RANK_QUERY_STRATEGIES
+   ~BaseNDSForest.dim
+   ~BaseNDSForest.n_fronts
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Methods
+~~~~~~~
+
+.. autosummary::
+   :toctree:
+
+   ~BaseNDSForest.__iter__
+   ~BaseNDSForest.__len__
+   ~BaseNDSForest.add
+   ~BaseNDSForest.add_many
+   ~BaseNDSForest.front_dominated_by
+   ~BaseNDSForest.front_dominates
+   ~BaseNDSForest.front_total_size
+   ~BaseNDSForest.front_unique_size
+   ~BaseNDSForest.fronts_total_sizes
+   ~BaseNDSForest.fronts_unique_sizes
+   ~BaseNDSForest.get_contents
+   ~BaseNDSForest.get_timings
+   ~BaseNDSForest.get_unique_vectors
+   ~BaseNDSForest.get_x_values
+   ~BaseNDSForest.has_x_values
+   ~BaseNDSForest.index
+
+
+.. minigallery:: moocore.BaseNDSForest moocore.BaseNDSForest.__iter__ moocore.BaseNDSForest.__len__ moocore.BaseNDSForest.add moocore.BaseNDSForest.add_many moocore.BaseNDSForest.front_dominated_by moocore.BaseNDSForest.front_dominates moocore.BaseNDSForest.front_total_size moocore.BaseNDSForest.front_unique_size moocore.BaseNDSForest.fronts_total_sizes moocore.BaseNDSForest.fronts_unique_sizes moocore.BaseNDSForest.get_contents moocore.BaseNDSForest.get_timings moocore.BaseNDSForest.get_unique_vectors moocore.BaseNDSForest.get_x_values moocore.BaseNDSForest.has_x_values moocore.BaseNDSForest.index 
+   :add-heading: Gallery examples
+   :heading-level: -

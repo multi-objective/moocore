@@ -1,0 +1,6 @@
+BaseUnboundedArchive.has\_x\_values
+===================================
+
+.. currentmodule:: moocore
+
+.. automethod:: BaseUnboundedArchive.has_x_values

@@ -1,0 +1,12 @@
+[
+  {
+    "version": "dev",
+    "url": "https://multi-objective.github.io/moocore/python/dev/"
+  },
+  {
+    "version": "0.3.2",
+    "name": "0.3.2 (stable)",
+    "url": "https://multi-objective.github.io/moocore/python/stable/",
+    "preferred": true
+  }
+]

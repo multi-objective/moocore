@@ -1,0 +1,6 @@
+BaseUnboundedArchive.add
+========================
+
+.. currentmodule:: moocore
+
+.. automethod:: BaseUnboundedArchive.add

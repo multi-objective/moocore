@@ -1,0 +1,6 @@
+BaseNDSForest.dim
+=================
+
+.. currentmodule:: moocore
+
+.. autoproperty:: BaseNDSForest.dim

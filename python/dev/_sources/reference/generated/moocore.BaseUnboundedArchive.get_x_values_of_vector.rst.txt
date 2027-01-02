@@ -1,0 +1,6 @@
+BaseUnboundedArchive.get\_x\_values\_of\_vector
+===============================================
+
+.. currentmodule:: moocore
+
+.. automethod:: BaseUnboundedArchive.get_x_values_of_vector

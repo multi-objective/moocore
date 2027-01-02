@@ -1,0 +1,6 @@
+BaseNDSForest.fronts\_total\_sizes
+==================================
+
+.. currentmodule:: moocore
+
+.. automethod:: BaseNDSForest.fronts_total_sizes

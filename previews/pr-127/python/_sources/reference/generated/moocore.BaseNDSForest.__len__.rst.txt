@@ -1,0 +1,6 @@
+BaseNDSForest.\_\_len\_\_
+=========================
+
+.. currentmodule:: moocore
+
+.. automethod:: BaseNDSForest.__len__

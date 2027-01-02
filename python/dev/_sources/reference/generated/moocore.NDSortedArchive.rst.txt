@@ -1,0 +1,17 @@
+﻿.. raw:: html
+
+   <div class="prename">moocore.</div>
+   <div class="empty"></div>
+
+NDSortedArchive
+===============
+
+.. currentmodule:: moocore
+
+.. autofunction:: NDSortedArchive
+
+.. _sphx_glr_backref_moocore.NDSortedArchive:
+
+.. minigallery:: moocore.NDSortedArchive
+   :add-heading: Gallery examples
+   :heading-level: -

@@ -1,0 +1,6 @@
+BaseNDSForest.get\_contents
+===========================
+
+.. currentmodule:: moocore
+
+.. automethod:: BaseNDSForest.get_contents

@@ -1,0 +1,6 @@
+RelativeHypervolume.\_\_call\_\_
+================================
+
+.. currentmodule:: moocore
+
+.. automethod:: RelativeHypervolume.__call__

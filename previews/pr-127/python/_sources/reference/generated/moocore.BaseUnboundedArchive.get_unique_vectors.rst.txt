@@ -1,0 +1,6 @@
+BaseUnboundedArchive.get\_unique\_vectors
+=========================================
+
+.. currentmodule:: moocore
+
+.. automethod:: BaseUnboundedArchive.get_unique_vectors

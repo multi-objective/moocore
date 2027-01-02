@@ -1,0 +1,6 @@
+BaseUnboundedArchive.get\_contents
+==================================
+
+.. currentmodule:: moocore
+
+.. automethod:: BaseUnboundedArchive.get_contents

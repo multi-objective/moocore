@@ -1,0 +1,6 @@
+BaseNDSForest.index
+===================
+
+.. currentmodule:: moocore
+
+.. automethod:: BaseNDSForest.index

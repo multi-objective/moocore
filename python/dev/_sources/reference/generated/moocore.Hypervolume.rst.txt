@@ -1,0 +1,54 @@
+﻿.. raw:: html
+
+   <div class="prename">moocore.</div>
+   <div class="empty"></div>
+
+Hypervolume
+===========
+
+.. currentmodule:: moocore
+
+.. autoclass:: Hypervolume
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Methods
+~~~~~~~
+
+.. autosummary::
+   :toctree:
+
+   ~Hypervolume.__call__
+
+
+.. minigallery:: moocore.Hypervolume moocore.Hypervolume.__call__ 
+   :add-heading: Gallery examples
+   :heading-level: -

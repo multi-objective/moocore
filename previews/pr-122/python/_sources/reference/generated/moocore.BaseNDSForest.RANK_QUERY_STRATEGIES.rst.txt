@@ -1,0 +1,6 @@
+BaseNDSForest.RANK\_QUERY\_STRATEGIES
+=====================================
+
+.. currentmodule:: moocore
+
+.. autoattribute:: BaseNDSForest.RANK_QUERY_STRATEGIES

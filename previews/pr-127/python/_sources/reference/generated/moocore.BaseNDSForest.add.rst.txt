@@ -1,0 +1,6 @@
+BaseNDSForest.add
+=================
+
+.. currentmodule:: moocore
+
+.. automethod:: BaseNDSForest.add
