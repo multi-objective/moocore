@@ -130,14 +130,15 @@ def np1d_to_c_int_array(
     return np1d_to_c_array(x, ctype_data="int", ctype_size=ctype_size)
 
 
-def array_1d_of_length_n(x: ArrayLike, n: int, name: str = "x") -> np.ndarray:
-    x = np.ravel(x)
+def array_1d_of_length_n(x: np.ndarray, n: int, name: str = "x") -> np.ndarray:
+    # These methods are much faster than np.ravel() and np.full().
+    x = x.ravel()
     if len(x) == 1:
-        return np.full((n), x[0])
-    if x.shape[0] == n:
+        return x.repeat(n)
+    if len(x) == n:
         return x
     raise ValueError(
-        f"{name!r} must have length {n}, but it has length {x.shape[0]}"
+        f"{name!r} must have length {n}, but it has length {len(x)}"
     )
 
 
@@ -160,4 +161,8 @@ def _get_seed_for_c(seed: int | np.random.Generator | None) -> ffi.CData:
 
 def _parse_maximise(maximise: MaximiseType, nobj: int) -> NDArray[np.bool_]:
     """Convert maximise array or single bool to ndarray format."""
-    return array_1d_of_length_n(maximise, nobj, name="maximise").astype(bool)
+    # Converting directly to bool is faster than converting and then casting.
+    x = np.array(maximise, dtype=bool)  # Always a copy.
+    if x.shape != (nobj,):
+        x = array_1d_of_length_n(x, nobj, name="maximise")
+    return x

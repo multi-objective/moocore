@@ -7,7 +7,7 @@ import shutil
 import tempfile
 from collections.abc import Callable
 from io import StringIO
-from typing import Any, Literal, NamedTuple, cast
+from typing import Any, Final, Literal, NamedTuple, cast
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray  # For type hints
@@ -35,9 +35,13 @@ from ._utils import (
 # mirror the limits defined in c/config.h: most functions support up to 255
 # (the range of dimension_t == uint_fast8_t), while the hypervolume and
 # hypervolume-approximation functions use a smaller limit for efficiency.
-DIMENSION_MAX = lib.MOOCORE_DIMENSION_MAX
-HV_DIMENSION_MAX = lib.MOOCORE_HV_DIMENSION_MAX
-HVAPPROX_DIMENSION_MAX = lib.MOOCORE_HVAPPROX_DIMENSION_MAX
+DIMENSION_MAX: Final[int] = lib.MOOCORE_DIMENSION_MAX
+HV_DIMENSION_MAX: Final[int] = lib.MOOCORE_HV_DIMENSION_MAX
+HVAPPROX_DIMENSION_MAX: Final[int] = lib.MOOCORE_HVAPPROX_DIMENSION_MAX
+
+# Constant C boolean arrays for the common case of a scalar `maximise`.
+_CFFI_MINIMISE_ALL: Final[Any] = ffi.new("boolvec[]", DIMENSION_MAX)
+_CFFI_MAXIMISE_ALL: Final[Any] = ffi.new("boolvec[]", [1] * DIMENSION_MAX)
 
 
 class ReadDatasetsError(Exception):
@@ -174,13 +178,15 @@ def read_datasets(filename: str | os.PathLike[str] | StringIO) -> np.ndarray:
 def _parse_maximise_to_bool_array(
     maximise: MaximiseType, nobj: int
 ) -> ffi.CData:
-    """Convert maximise array or single bool to C array.
+    """Convert maximise array or single bool to a C ``boolvec`` array.
 
-    In the C library, boolean arrays are of type boolvec, which is uint8_t.
+    The result may have more than `nobj` elements.
     """
-    return ffi.from_buffer(
-        "uint8_t []", _parse_maximise(maximise, nobj).view(np.uint8)
-    )
+    if isinstance(maximise, (bool, np.bool_, int)) and nobj <= DIMENSION_MAX:
+        return _CFFI_MAXIMISE_ALL if maximise else _CFFI_MINIMISE_ALL
+    # NumPy booleans have the size of boolvec (see c/config.h), so the new array
+    # can be passed to C without copying it again.
+    return ffi.from_buffer("boolvec[]", _parse_maximise(maximise, nobj))
 
 
 def apply_maximise(
@@ -776,10 +782,10 @@ class Hypervolume:
         if n == 1:
             n = len(self._ref)
             if n > 1:
-                self._maximise = np.full((n), self._maximise[0])
+                self._maximise = self._maximise.repeat(n)
 
         elif len(self._ref) == 1:
-            self._ref = np.full((n), self._ref[0])
+            self._ref = self._ref.repeat(n)
         elif n != len(self._ref):
             raise ValueError(
                 f"ref and maximise need to have the same length ({len(self._ref)} != {n})"
@@ -810,8 +816,8 @@ class Hypervolume:
 
         if nobj == 1:
             nobj = points.shape[1]
-            ref = np.full((nobj), ref[0])
-            maximise = np.full((nobj), maximise[0])
+            ref = ref.repeat(nobj)
+            maximise = maximise.repeat(nobj)
         elif nobj != points.shape[1]:
             raise ValueError(
                 f"points and ref need to have the same number of objectives ({points.shape[1]} != {nobj})"
@@ -1319,9 +1325,9 @@ def is_nondominated(
         points, ctype_shape=("size_t", "uint_fast8_t")
     )
     nondom = np.empty(nrows, dtype=bool)
-    # The C library uses uint8_t for boolean vectors.
+    # The C library uses boolvec (uint8_t) for boolean vectors.
     lib.is_nondominated(
-        ffi.from_buffer("uint8_t []", nondom.view(np.uint8)),
+        ffi.from_buffer("boolvec[]", nondom),
         points_p,
         npoints,
         nobj,

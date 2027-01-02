@@ -38,9 +38,7 @@ class BaseArchive(ABC):
             )
 
         self._dim = dim
-        self.maximise = np.asarray(
-            _parse_maximise(maximise, self._dim), dtype=bool
-        )
+        self.maximise = _parse_maximise(maximise, self._dim)
         self._needs_sign_flip = True if self.maximise.any() else None
         # -1: maximize, 1: minimize
         self._minmax = np.where(self.maximise, -1.0, 1.0)
