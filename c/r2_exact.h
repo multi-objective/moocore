@@ -24,6 +24,13 @@
 // C++ needs to know that types and declarations are C, not C++.
 BEGIN_C_DECLS
 
+/**
+ * Compute the exact R2 indicator for two minimization objectives.
+ *
+ * `data` holds `n` contiguous rows of objective values. Pass `d = 2` and an ideal
+ * reference point `ref` with two coordinates. The function returns the exact R2
+ * indicator value.
+ */
 MOOCORE_API double r2_exact(const double * restrict data, size_t n, dimension_t d, const double * restrict ref);
 
 END_C_DECLS
